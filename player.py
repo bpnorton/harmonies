@@ -20,7 +20,6 @@ class Player:
         # a list of cards the player has completed
         self.completed_cards = [] # player starts with no completed cards
 
-        # self.game_window = gui.GameWindow(1440, 900, "Harmonies")
         self.game_board = game_board.GameBoard()
 
     # player takes a card from the deck

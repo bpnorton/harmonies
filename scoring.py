@@ -77,6 +77,10 @@ def score_game(player: Player, game_board: GameBoard):
         elif longest_river >= 7:
             total_score += 15 + ((longest_river - 6) * 4)
 
+    for card in player.uncompleted_cards:
+        pass
+        
+
             
 
 

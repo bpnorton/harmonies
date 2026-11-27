@@ -77,7 +77,7 @@ class GameLoop:
                 sprite_img = animal["sprite_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
-                animal_card = AnimalCard(tuple(point_values), built_animal)
+                animal_card = AnimalCard(built_animal, tuple(point_values))
                 deck.append(animal_card)
 
     # uses current player and goes through steps of a turn
