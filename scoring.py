@@ -78,7 +78,13 @@ def score_game(player: Player, game_board: GameBoard):
             total_score += 15 + ((longest_river - 6) * 4)
 
     for card in player.uncompleted_cards:
-        pass
+        total_cubes = len(card.point_values)
+        remaining_cubes = len(card.animal_cubes)
+        add_score = card.point_values[total_cubes - remaining_cubes]
+        total_score += add_score
+
+    for card in player.completed_cards:
+        total_score += card.point_values[-1]
         
 
             
