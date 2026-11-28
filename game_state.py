@@ -4,10 +4,15 @@ The Game State
 
 import terrain_token
 import random
+import scoring
+from animal_card import AnimalCard
+from animal import Animal
+from terrain_configuration import TerrainConfiguration, TerrainPattern
+import json
 
 # Game Loop
 
-class game_loop:
+class GameLoop:
     def __init__(self, players):
         # a player object
         self.player = players
@@ -48,10 +53,42 @@ class game_loop:
     # add tokens to pentagon board thing
     def fill_pentagon(self, tokens):
         random.shuffle(tokens)
+        token_pile = []
+        five_token_piles = []
+
+        for _ in range(0, 5):
+            for _ in range(0, 3):
+                token_pile.append(tokens.pop())
+            five_token_piles.append(token_pile)
+
+        # refill token spots after they are taken!!
+
+        return five_token_piles
+        
 
     # fill deck with cards allowed in game
     def fill_deck(self, deck):
-        pass # import JSON file!!!
+        
+        with open("animal.json", "r") as f:
+            data = json.load(f)
+
+            for animal in data["animals"]:
+                point_values = animal["point_values"]
+                name = animal["name"]
+                pattern = animal["pattern"]
+                required_tokens = animal["required_tokens"]
+                sprite_img = animal["sprite_img"]
+                terrain_config = TerrainConfiguration(pattern, required_tokens)
+                built_animal = Animal(name, sprite_img, terrain_config)
+                animal_card = AnimalCard(tuple(point_values), built_animal)
+                deck.append(animal_card)
+                random.shuffle(deck)
+
+    def fill_shop(self, deck):
+        shop = []
+        while len(shop) < 5:
+            shop.pop(deck)
+        return shop
 
     # uses current player and goes through steps of a turn
     def current_turn(self, player):
@@ -63,8 +100,7 @@ class game_loop:
 
     # called at end of game to sum up totals
     def score_points(self, score_lst):
-        # call score.py!
-        pass
+        scoring.score_game()
 
     # what happens when no tokens are left or no spaces on the board are left
     def end_game(self, tokens, board_spaces):
