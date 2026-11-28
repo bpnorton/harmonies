@@ -1,12 +1,16 @@
+"""
+Scoring algorithm for adding points to the game.
+"""
 from player import Player
 from game_board import GameBoard
 from gui import GameWindow
 
-# should players have a game_board rather than a game_window, and each function in game_state is passed the 
-# player that it wants as well as the game board? i have to check what is in game state more
+# should players have a game_board rather than a game_window,
+# and each function in game_state is passed the player that it wants as well as
+# the game board? i have to check what is in game state more
 
-player = Player('player1', [], [])
-game_board = player.game_board
+# player = Player('player1', [], [])
+# game_board = player.game_board
 
 
 def score_game(player: Player, game_board: GameBoard):
@@ -31,7 +35,8 @@ def score_game(player: Player, game_board: GameBoard):
             scored_grass_coordinates.append(hex.coordinates)
             for grass_token in grass_tokens:
                 for neighbor in grass_token.neighbors:
-                    if neighbor.type.value == [1] and neighbor.coordinates not in scored_grass_coordinates:
+                    if (neighbor.type.value == [1]
+                        and neighbor.coordinates not in scored_grass_coordinates):
                         grass_tokens.append(neighbor)
                         scored_grass_coordinates.append(neighbor.coordinates)
                 grass_tokens.remove(grass_token)
@@ -85,9 +90,9 @@ def score_game(player: Player, game_board: GameBoard):
 
     for card in player.completed_cards:
         total_score += card.point_values[-1]
-        
 
-            
+
+
 
 
 
