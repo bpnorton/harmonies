@@ -11,8 +11,7 @@ import math
 SCREEN_WIDTH = 1440
 SCREEN_HEIGHT = 900
 SCREEN_TITLE = "Harmonies"
-SCALE = 1.0
-ANIMAL_SCALE = SCALE * 0.3
+ANIMAL_SCALE = 0.3
 
 
 class GameWindow(arcade.Window):
@@ -33,7 +32,8 @@ class GameWindow(arcade.Window):
         # Initialize static elements
         self.card_shadows = self.card_shadows()
         self.token_spots = self.token_spots()
-        self.board_hexes = self.board_hexes()
+        self.game_board = game_board.GameBoard()
+        self.board_hexes, self.hex_centers = self.board_hexes()
 
 
         # Initialize sprites
@@ -85,6 +85,8 @@ class GameWindow(arcade.Window):
         for sprite in self.holding:
             sprite.center_x = x
             sprite.center_y = y
+        self.check_board_hover(x, y)
+
 
     def card_shadows(self):
         card_shadows = arcade.shape_list.ShapeElementList()
@@ -120,8 +122,8 @@ class GameWindow(arcade.Window):
         return card_shadows
 
     def board_hexes(self):
-        self.game_board = game_board.GameBoard()
         board_hexes = arcade.shape_list.ShapeElementList()
+        hex_centers = []
         # To change token dimensions, spacing, color, change these values
         color = (210, 210, 190, 255)
         color_sequence = [color, color, color]
@@ -134,6 +136,7 @@ class GameWindow(arcade.Window):
         for hex in self.game_board.hexes:
             x = initial_x + 2*hex_center_offset*hex.coordinates[0] + hex_center_offset*hex.coordinates[1]
             y = initial_y - hex_center_offset*hex.coordinates[1]*root3
+            hex_centers.append((x, y))
             # Build a hex out of triangles
             edge_points = [(x - hex_size,y - hex_size/root3), (x - hex_size, y + hex_size/root3),
                            (x, y + 2*hex_size/root3), (x + hex_size, y + hex_size/root3),
@@ -142,7 +145,7 @@ class GameWindow(arcade.Window):
                 triangle = arcade.shape_list.create_triangles_filled_with_colors(
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
                 board_hexes.append(triangle)
-        return board_hexes
+        return board_hexes, hex_centers
 
     def token_spots(self):
         token_spots = arcade.shape_list.ShapeElementList()
@@ -155,11 +158,14 @@ class GameWindow(arcade.Window):
         y = 500
         big_circle = arcade.shape_list.create_ellipse(x, y, big_radius, big_radius, color)
         token_spots.append(big_circle)
-
-
         return token_spots
 
-
+    def check_board_hover(self, x, y):
+        for hex_coords in self.hex_centers:
+            if math.sqrt((x - hex_coords[0]) ** 2 + (y - hex_coords[1]) ** 2) < 70:
+                for triangle in self.board_hexes:
+                    if hex_coords in triangle.points:
+                        triangle.colors = (0, 000, 10, 255)
 
 # Main
 if __name__ == "__main__":
