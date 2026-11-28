@@ -2,17 +2,19 @@
 The Game State
 """
 
-import terrain_token
+import json
 import random
+import terrain_token
 import scoring
 from animal_card import AnimalCard
 from animal import Animal
 from terrain_configuration import TerrainConfiguration, TerrainPattern
-import json
 
-# Game Loop
 
 class GameLoop:
+    """
+    For the functionality of keeping track of turns, passing them, and making moves.
+    """
     def __init__(self, players):
         # a player object
         self.player = players
@@ -26,6 +28,9 @@ class GameLoop:
 
     # fill tokens list with number of tokens allowed in game
     def fill_bag(self, tokens):
+        """
+        Add all of the tokens to the game's 'token bag'
+        """
         # water tokens
         for _ in range(0, 23):
             tokens.append(terrain_token.TerrainToken(0))
@@ -33,7 +38,7 @@ class GameLoop:
         # grass/fields tokens
         for _ in range(0, 19):
             tokens.append(terrain_token.TerrainToken(1))
-            
+
         # stone tokens
         for _ in range(0, 23):
             tokens.append(terrain_token.TerrainToken(2))
@@ -50,8 +55,10 @@ class GameLoop:
         for _ in range(0, 15):
             tokens.append(terrain_token.TerrainToken(5))
 
-    # add tokens to pentagon board thing
     def fill_pentagon(self, tokens):
+        """
+        Add tokens to the pentagon for the players to grab from.
+        """
         random.shuffle(tokens)
         token_pile = []
         five_token_piles = []
@@ -62,14 +69,13 @@ class GameLoop:
             five_token_piles.append(token_pile)
 
         # refill token spots after they are taken!!
-
         return five_token_piles
-        
 
-    # fill deck with cards allowed in game
     def fill_deck(self, deck):
-        
-        with open("animal.json", "r") as f:
+        """
+        Load all of the animal cards into the game.
+        """
+        with open("animal.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
             for animal in data["animals"]:
@@ -85,23 +91,35 @@ class GameLoop:
                 random.shuffle(deck)
 
     def fill_shop(self, deck):
+        """
+        # TODO: Need clarification on this one.
+        """
         shop = []
         while len(shop) < 5:
             shop.pop(deck)
         return shop
 
-    # uses current player and goes through steps of a turn
     def current_turn(self, player):
+        """
+        Keeps track of the steps of the current player turn.
+        """
         pass
 
-    # changing from one player to another
     def change_turn(self, player):
+        """
+        Pass the turn from one player to another.
+        """
         pass
 
-    # called at end of game to sum up totals
     def score_points(self, score_lst):
+        """
+        Declare the victor at the end of the game ?
+        """
         scoring.score_game()
 
-    # what happens when no tokens are left or no spaces on the board are left
     def end_game(self, tokens, board_spaces):
+        """
+        Declare the game finished, once there are no tokens, or a player
+        has no open board spaces remaining.
+        """
         pass
