@@ -2,13 +2,13 @@
 Player
 """
 
-import gui
-import game_board
 import random
-# import animal_card
-# import game_state
+import game_board
 
 class Player:
+    """
+    To be assigned to every player of the game, to track individual boards and score.
+    """
     def __init__(self, name, deck, tokens, game_state):
         # name of the player
         self.name = name
@@ -27,20 +27,31 @@ class Player:
 
     # player takes a card from the deck
     def take_card(self):
+        """
+        Player takes a card from the deck
+        return: The card that the player adds to their deck
+        """
         card = self.game_state.fill_shop(random.randint(0, 4))
         self.uncompleted_cards.append(card)
         return card
 
-    # player takes tokens from wheel and replaces them
     def grab_tokens(self):
+        """
+        Player grabs tokens from the token wheel
+        return: Tokens that the player takes
+        """
         token = self.game_state.fill_pentagon(random.randint(0, 4))
         self.tokens.append(token)
         return token
 
-    # player places cubes on board
     def place_cube(self, uncompleted_cards):
+        """
+        Player places a cube on the board
+        """
         pass
 
-    # recording the scores of each card completed
     def record_score(self, completed_cards):
+        """
+        Player records their score
+        """
         pass
