@@ -32,6 +32,7 @@ class GameWindow(arcade.Window):
         # Initialize static elements
         self.card_shadows = self.card_shadows()
         self.token_spots = self.token_spots()
+        # self.players = player_list
         self.game_board = game_board.GameBoard()
         self.board_hexes, self.hex_centers = self.board_hexes()
 

@@ -8,14 +8,26 @@ import scoring
 from animal_card import AnimalCard
 from animal import Animal
 from terrain_configuration import TerrainConfiguration, TerrainPattern
+from player import Player
 import json
+from game_window import GameWindow
+from start_window import StartWindow
+import arcade
+
+START_WIDTH = 800
+START_HEIGHT = 600
+GAME_WIDTH = 1440
+GAME_HEIGHT = 900
+TITLE = "Harmonies"
 
 # Game Loop
 
 class GameLoop:
     def __init__(self, players):
         # a player object
-        self.player = players
+        self.players = []
+        for player in players:
+            self.players.append(Player(player))
         # the bag of tokens
         self.tokens = [] # empty until function is called
         self.deck = [] # empty until function called
@@ -80,9 +92,9 @@ class GameLoop:
                 sprite_img = animal["sprite_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
-                animal_card = AnimalCard(tuple(point_values), built_animal)
+                animal_card = AnimalCard(built_animal, tuple(point_values), terrain_config)
                 deck.append(animal_card)
-                random.shuffle(deck)
+            random.shuffle(deck)
 
     def fill_shop(self, deck):
         shop = []
@@ -105,3 +117,11 @@ class GameLoop:
     # what happens when no tokens are left or no spaces on the board are left
     def end_game(self, tokens, board_spaces):
         pass
+
+if __name__ == "__main__":
+    #TODO: Finish implementing menu screen to get player names
+    # start_window = StartWindow(START_WIDTH, START_HEIGHT, TITLE)
+    # arcade.run()
+    players = ["Tristan", "Charlie", "Ben"]
+    # Start game
+    game = GameLoop(players)

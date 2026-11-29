@@ -71,7 +71,7 @@
             "point_values": [5, 10, 17]
         },
         {
-            "name": "Chipmunk",
+            "name": "Squirrel",
             "pattern": "LINE2",
             "required_tokens": [[5, 5], [3, 3, 4]],
             "sprite_img": "NA",

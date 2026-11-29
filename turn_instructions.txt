@@ -1,0 +1,9 @@
+On your turn, you must:
+- Take a pile of three tokens from the token shop
+- Place each token somewhere on your board
+
+You may also:
+- Take one animal card from the card shop
+- Place any number of animals from your animal cards onto your board
+
+These actions may happen in any order. Pass your turn when you are done.

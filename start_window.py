@@ -1,0 +1,67 @@
+import arcade
+from arcade import gui
+import math
+
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+SCREEN_TITLE = "Harmonies"
+
+class StartWindow(arcade.Window):
+    """
+    Start menu allowing players to input their names
+    """
+
+    def __init__(self, width, height, title):
+
+        super().__init__(width, height, title)
+        # Set window background color
+        arcade.set_background_color((236,226,197,100))
+        # Initialize GUI manager
+        self.manager = gui.UIManager()
+        self.manager.enable()
+        self.setup()
+
+    def setup(self):
+        center_x = SCREEN_WIDTH / 2
+        # Initialize title
+        self.manager.add(gui.UILabel(x=0, y=480, text="Welcome To The Game Of", text_color=(236, 226, 197, 100),
+                                     font_name=("Big Caslon", "Academy Engraved LET", "Arial"), font_size=20,
+                                     width=SCREEN_WIDTH, align="center"))
+        self.manager.add(gui.UILabel(x = 0, y = 360, text = "HARMONIES", text_color = (236,226,197,100),
+                                     font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 80,
+                                     width = SCREEN_WIDTH, align = "center"))
+        # Initialize text boxes
+        box_width = 400
+        boxes = []
+        for i in range(4):
+            box = gui.UIInputText(x=center_x - box_width / 2, y=300 - 60 * i, height=50, width=box_width,
+                            font_name=("Big Caslon", "Academy Engraved LET", "Arial"),
+                            font_size=20, border_width=3, text_color=(0, 0, 0, 100),
+                            border_color=(236, 226, 197, 100))
+            self.manager.add(box)
+            boxes.append(box)
+
+        self.manager.add(gui.UILabel(x=center_x - box_width/2, y=350, text="Please enter your player names:",
+                                     text_color=(236, 226, 197, 100), font_size=12,
+                                     font_name=("Big Caslon", "Academy Engraved LET", "Arial"),
+                                     width=SCREEN_WIDTH, align="left"))
+
+        # Initialize button
+        button_width = 200
+        self.manager.add(gui.UIFlatButton(x = center_x - button_width/2, y = 60, width = button_width, height = 40))
+        self.manager.add(gui.UILabel(x = 0, y = 62, text = "Submit", text_color = (236,226,246,100),
+                                     font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 20,
+                                     width = SCREEN_WIDTH, align = "center"))
+
+
+    def on_draw(self):
+        self.clear()
+        self.manager.draw()
+
+    def on_mouse_release(self, x, y, button, modifiers):
+        if button == arcade.MOUSE_BUTTON_LEFT:
+            pass
+# Main
+if __name__ == "__main__":
+    start = StartWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    arcade.run()

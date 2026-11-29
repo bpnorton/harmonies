@@ -2,7 +2,7 @@
 Player
 """
 
-import gui
+import game_window
 import animal_card
 import game_state
 import random
@@ -20,7 +20,7 @@ class Player:
         # a list of cards the player has completed
         self.completed_cards = [] # player starts with no completed cards
 
-        self.game_window - gui.GameWindow()
+        self.game_window - game_window.GameWindow()
 
     # player takes a card from the deck
     def take_card(self, uncompleted_cards):
