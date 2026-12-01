@@ -6,6 +6,7 @@ import json
 import random
 import terrain_token
 import scoring
+import player
 from animal_card import AnimalCard
 from animal import Animal
 from terrain_configuration import TerrainConfiguration, TerrainPattern
@@ -25,6 +26,10 @@ class GameLoop:
         self.board_spaces = 23 # the board has 23 spaces
         # the list which holds the points of everything a player has
         self.score_lst = []
+        # the current round of the game
+        self.turns = 0
+        # if the game is over or not
+        self.game_over = False
 
     # fill tokens list with number of tokens allowed in game
     def fill_bag(self, tokens):
@@ -92,30 +97,86 @@ class GameLoop:
 
     def fill_shop(self, deck):
         """
-        # TODO: Need clarification on this one.
+        load cards from the deck into the pool of 5 on display
         """
         shop = []
-        while len(shop) < 5:
-            shop.pop(deck)
+        while len(shop) <= 5:
+            shop = deck.pop()
         return shop
 
-    def current_turn(self, player):
+    """
+    FUCTIONS FOR PLAYERS TO MODIFY GAME STATE
+
+    """
+
+    # set up the number of players playing the game
+    def setup_players(self, num_players):
+        """
+        Set up the number of players playing the game.
+        """
+        player_list = []
+
+        for plynum in range(num_players):
+            name = input(f"Enter the name of player {plynum + 1}: ")
+            single_player = player.Player(name)
+            player_list.append(single_player)
+
+        return player_list
+    
+    # player takes a card from the deck
+    def take_card(self, player, deck, fill_shop):
+        """
+        Player takes a card from the deck
+        return: The card that the player adds to their deck
+        """
+        # call fill shop
+        fill_shop(self, deck)
+
+        # ask player to pick a card
+        user_pick = int(input("Pick a card from the shop (0-4): "))
+        card = fill_shop.pop(user_pick)
+
+        # append picked card to players hand
+        player.uncompleted_cards.append(card)
+
+        # refill shop
+        fill_shop()
+
+        return card
+
+    # player takes tokens from the pile
+    def grab_tokens(self, tokens, fill_pentagon):
+        """
+        Player grabs tokens from the token wheel
+        return: Tokens that the player takes
+        """
+        fill_pentagon(self, tokens)
+        user_pick = int(input("Pick one group of tokens from the pentagon (0-4): "))
+        token = fill_pentagon.pop(user_pick)
+
+        fill_pentagon(self, tokens)
+        return token
+
+    def current_turn(self, player, deck, tokens, take_card, grab_tokens, turn_num, game_over):
         """
         Keeps track of the steps of the current player turn.
         """
-        pass
+        while not game_over:
+            current_player = player[turn_num % len(player)]
 
-    def change_turn(self, player):
-        """
-        Pass the turn from one player to another.
-        """
-        pass
+            # run player functions for actions
+            take_card(self, current_player, deck)
+            grab_tokens(self, tokens)
+            current_player.place_cube(current_player.uncompleted_cards)
+            current_player.record_score(self.score_lst)
+
+            turn_num += 1
 
     def score_points(self, score_lst):
         """
         Declare the victor at the end of the game ?
         """
-        scoring.score_game()
+        
 
     def end_game(self, tokens, board_spaces):
         """
