@@ -170,7 +170,7 @@ class GameLoop:
         Record a player's current score
         """
         player.record_score()
-        
+
 
     def end_game(self, player):
         """
