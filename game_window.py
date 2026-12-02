@@ -73,9 +73,9 @@ class GameWindow(arcade.Window):
             if len(self.holding) == 0:
                 for sprite in self.clickable_sprites:
                     if sprite.collides_with_point((x, y)):
-                            if sprite in
-                        sprite.center_x = x
-                        sprite.center_y = y
+                        if sprite in self.clickable_sprites:
+                            sprite.center_x = x
+                            sprite.center_y = y
                         self.holding.append(sprite)
             else:
                 for sprite in self.holding:
