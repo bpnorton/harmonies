@@ -172,9 +172,17 @@ class GameLoop:
         player.record_score()
         
 
-    def end_game(self, tokens, board_spaces):
+    def end_game(self, player):
         """
         Declare the game finished, once there are no tokens, or a player
         has no open board spaces remaining.
         """
-        pass
+        end = False
+        if len(self.token_bag) > 3:
+            end = True
+        for target_hex in player.game_board.hexes:
+            if target_hex.tokens == []:
+                break
+            else:
+                end = True
+        return end
