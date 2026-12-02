@@ -6,12 +6,14 @@ oh boy here we go...
 
 import arcade
 import game_board
+import game_state
 import math
 
 SCREEN_WIDTH = 1440
 SCREEN_HEIGHT = 900
 SCREEN_TITLE = "Harmonies"
 ANIMAL_SCALE = 0.3
+ROOT3 = math.sqrt(3)
 
 
 class GameWindow(arcade.Window):
@@ -69,6 +71,7 @@ class GameWindow(arcade.Window):
         self.all_sprites.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
+        print(self.on_hex(x, y))
         if button == arcade.MOUSE_BUTTON_LEFT:
             if len(self.holding) == 0:
                 for sprite in self.clickable_sprites:
@@ -80,6 +83,9 @@ class GameWindow(arcade.Window):
             else:
                 for sprite in self.holding:
                     self.holding.remove(sprite)
+                    sprite.center_x = x
+                    sprite.center_y = y
+
 
 
     def on_mouse_motion(self, x, y, dx, dy):
@@ -121,26 +127,30 @@ class GameWindow(arcade.Window):
             card_shadows.append(lower_right)
         return card_shadows
 
+    def hex_to_grid(self, coordinates):
+        hex_center_offset = 70
+        initial_x = 90
+        initial_y = 575
+        x = initial_x + 2 * hex_center_offset * coordinates[0] + hex_center_offset * coordinates[1]
+        y = initial_y - hex_center_offset*coordinates[1] * ROOT3
+
+        return x,y
+
     def board_hexes(self):
         board_hexes = arcade.shape_list.ShapeElementList()
         hex_centers = []
         # To change token dimensions, spacing, color, change these values
         color = (210, 210, 190, 255)
         color_sequence = [color, color, color]
-        hex_center_offset = 70
-        hex_size = hex_center_offset - 2
-        root3 = math.sqrt(3)
+        hex_size = 68
         # Create the shapes
-        initial_x = 90
-        initial_y = 575
         for hex in self.game_board.hexes:
-            x = initial_x + 2*hex_center_offset*hex.coordinates[0] + hex_center_offset*hex.coordinates[1]
-            y = initial_y - hex_center_offset*hex.coordinates[1]*root3
+            x, y = self.hex_to_grid(hex.coordinates)
             hex_centers.append((x, y))
             # Build a hex out of triangles
-            edge_points = [(x - hex_size,y - hex_size/root3), (x - hex_size, y + hex_size/root3),
-                           (x, y + 2*hex_size/root3), (x + hex_size, y + hex_size/root3),
-                           (x + hex_size, y - hex_size/root3), (x, y - 2*hex_size/root3)]
+            edge_points = [(x - hex_size,y - hex_size/ROOT3), (x - hex_size, y + hex_size/ROOT3),
+                           (x, y + 2*hex_size/ROOT3), (x + hex_size, y + hex_size/ROOT3),
+                           (x + hex_size, y - hex_size/ROOT3), (x, y - 2*hex_size/ROOT3)]
             for i in range(6):
                 triangle = arcade.shape_list.create_triangles_filled_with_colors(
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
@@ -160,7 +170,14 @@ class GameWindow(arcade.Window):
         token_spots.append(big_circle)
         return token_spots
 
+    def on_hex(self, x, y):
+        for hex in self.game_board.hexes:
+            hex_x, hex_y = self.hex_to_grid(hex.coordinates)
+            if math.sqrt((hex_x - x)**2 + (hex_y - y)**2) < 68:
+                return hex
+        return None
+
 # Main
 if __name__ == "__main__":
-    game = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    game = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE, game_state.GameLoop(["f","g"]))
     arcade.run()

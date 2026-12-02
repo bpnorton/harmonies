@@ -57,7 +57,7 @@ class Hex:
         """
         self.neighbors[direction] = neighbor
 
-    def to_string(self):
+    def __repr__(self):
         string = self.name
         if self.tokens == []:
             return "Hex " + string + " is empty"
