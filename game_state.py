@@ -2,83 +2,85 @@
 The Game State
 """
 
-import terrain_token
+import json
 import random
+import terrain_token
 import scoring
+import player
 from animal_card import AnimalCard
 from animal import Animal
 from terrain_configuration import TerrainConfiguration, TerrainPattern
-from player import Player
-import json
-from game_window import GameWindow
-from start_window import StartWindow
-import arcade
 
-START_WIDTH = 800
-START_HEIGHT = 600
-GAME_WIDTH = 1440
-GAME_HEIGHT = 900
-TITLE = "Harmonies"
-
-# Game Loop
 
 class GameLoop:
+    """
+    For the functionality of keeping track of turns, passing them, and making moves.
+    """
     def __init__(self, players):
         # a player object
-        self.players = []
-        for player in players:
-            self.players.append(Player(player))
+        self.player = players
         # the bag of tokens
-        self.token_bag = [] # empty until function is called
-        self.token_spots = [[],[],[],[],[]]
+        self.tokens = [] # empty until function is called
         self.deck = [] # empty until function called
         # the num of available spaces on the board
         self.board_spaces = 23 # the board has 23 spaces
         # the list which holds the points of everything a player has
         self.score_lst = []
-        self.fill_bag()
-
+        # the current round of the game
+        self.turns = 0
+        # if the game is over or not
+        self.game_over = False
 
     # fill tokens list with number of tokens allowed in game
-    def fill_bag(self):
+    def fill_bag(self, tokens):
+        """
+        Add all of the tokens to the game's 'token bag'
+        """
         # water tokens
         for _ in range(0, 23):
-            self.token_bag.append(terrain_token.TerrainToken(0))
+            tokens.append(terrain_token.TerrainToken(0))
 
         # grass/fields tokens
         for _ in range(0, 19):
-            self.token_bag.append(terrain_token.TerrainToken(1))
-            
+            tokens.append(terrain_token.TerrainToken(1))
+
         # stone tokens
         for _ in range(0, 23):
-            self.token_bag.append(terrain_token.TerrainToken(2))
+            tokens.append(terrain_token.TerrainToken(2))
 
         # wood tokens
         for _ in range(0, 21):
-            self.token_bag.append(terrain_token.TerrainToken(3))
+            tokens.append(terrain_token.TerrainToken(3))
 
         # leaves tokens
         for _ in range(0, 19):
-            self.token_bag.append(terrain_token.TerrainToken(4))
+            tokens.append(terrain_token.TerrainToken(4))
 
         # brick tokens
         for _ in range(0, 15):
-            self.token_bag.append(terrain_token.TerrainToken(5))
-        random.shuffle(self.token_bag)
+            tokens.append(terrain_token.TerrainToken(5))
 
-    # add tokens to pentagon board thing
-    def fill_pentagon(self):
-        random.shuffle(self.token_bag)
-        for pile in self.token_spots:
-            if len(pile) == 0:
-                while len(pile) < 3:
-                    pile.append(self.token_bag.pop())
-        
+    def fill_pentagon(self, tokens):
+        """
+        Add tokens to the pentagon for the players to grab from.
+        """
+        random.shuffle(tokens)
+        token_pile = []
+        five_token_piles = []
 
-    # fill deck with cards allowed in game
+        for _ in range(0, 5):
+            for _ in range(0, 3):
+                token_pile.append(tokens.pop())
+            five_token_piles.append(token_pile)
+
+        # refill token spots after they are taken!!
+        return five_token_piles
+
     def fill_deck(self, deck):
-        
-        with open("animal.json", "r") as f:
+        """
+        Load all of the animal cards into the game.
+        """
+        with open("animal.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
             for animal in data["animals"]:
@@ -87,39 +89,98 @@ class GameLoop:
                 pattern = animal["pattern"]
                 required_tokens = animal["required_tokens"]
                 sprite_img = animal["sprite_img"]
-                card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
-                animal_card = AnimalCard(built_animal, tuple(point_values), card_img)
+                animal_card = AnimalCard(built_animal, tuple(point_values))
                 deck.append(animal_card)
-            random.shuffle(deck)
+                random.shuffle(deck)
 
-    def fill_shop(self):
+    def fill_shop(self, deck):
+        """
+        load cards from the deck into the pool of 5 on display
+        """
         shop = []
-        while len(shop) < 5:
-            shop.pop
+        while len(shop) <= 5:
+            shop = deck.pop()
         return shop
 
-    # uses current player and goes through steps of a turn
-    def current_turn(self, player):
-        pass
+    """
+    FUCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
-    # changing from one player to another
-    def change_turn(self, player):
-        pass
+    """
 
-    # called at end of game to sum up totals
+    # set up the number of players playing the game
+    def setup_players(self, num_players):
+        """
+        Set up the number of players playing the game.
+        """
+        player_list = []
+
+        for plynum in range(num_players):
+            name = input(f"Enter the name of player {plynum + 1}: ")
+            single_player = player.Player(name)
+            player_list.append(single_player)
+
+        return player_list
+    
+    # player takes a card from the deck
+    def take_card(self, player, deck, fill_shop):
+        """
+        Player takes a card from the deck
+        return: The card that the player adds to their deck
+        """
+        # call fill shop
+        fill_shop(self, deck)
+
+        # ask player to pick a card
+        user_pick = int(input("Pick a card from the shop (0-4): "))
+        card = fill_shop.pop(user_pick)
+
+        # append picked card to players hand
+        player.uncompleted_cards.append(card)
+
+        # refill shop
+        fill_shop()
+
+        return card
+
+    # player takes tokens from the pile
+    def grab_tokens(self, tokens, fill_pentagon):
+        """
+        Player grabs tokens from the token wheel
+        return: Tokens that the player takes
+        """
+        fill_pentagon(self, tokens)
+        user_pick = int(input("Pick one group of tokens from the pentagon (0-4): "))
+        token = fill_pentagon.pop(user_pick)
+
+        fill_pentagon(self, tokens)
+        return token
+
+    def current_turn(self, player, deck, tokens, take_card, grab_tokens, turn_num, game_over):
+        """
+        Keeps track of the steps of the current player turn.
+        """
+        while not game_over:
+            current_player = player[turn_num % len(player)]
+
+            # run player functions for actions
+            take_card(self, current_player, deck)
+            grab_tokens(self, tokens)
+            current_player.place_cube(current_player.uncompleted_cards)
+            current_player.record_score(self.score_lst)
+
+            turn_num += 1
+
     def score_points(self, score_lst):
-        scoring.score_game()
+        """
+        Declare the victor at the end of the game ?
+        """
+        
 
-    # what happens when no tokens are left or no spaces on the board are left
     def end_game(self, tokens, board_spaces):
+        """
+        Declare the game finished, once there are no tokens, or a player
+        has no open board spaces remaining.
+        """
         pass
-
-if __name__ == "__main__":
-    #TODO: Finish implementing menu screen to get player names
-    # start_window = StartWindow(START_WIDTH, START_HEIGHT, TITLE)
-    # arcade.run()
-    players = ["Tristan", "Charlie", "Ben"]
-    # Start game
-    game = GameLoop(players)

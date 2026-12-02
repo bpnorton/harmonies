@@ -4,16 +4,6 @@ Animal Card
 
 import animal
 import animal_cube
-from terrain_token import TerrainType
-
-color_info = {
-    TerrainType.WATER: (133,175,227,100),
-    TerrainType.GRASS: (237,233,113,100),
-    TerrainType.STONE: (152,150,156,100),
-    TerrainType.WOOD: (158,112,69,100),
-    TerrainType.LEAVES: (160,218,138,100),
-    TerrainType.BRICK: (201,70,65,100)
-}
 
 class AnimalCard:
 
