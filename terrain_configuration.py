@@ -22,7 +22,7 @@ class TerrainConfiguration:
     To be checked to validate proper habitats for an animal to be placed
     """
 
-    def __init__(self, pattern: TerrainPattern, required_tokens: list[list[TerrainToken]]):
+    def __init__(self, pattern: TerrainPattern, required_tokens: list[list[int]]):
         # A TerrainPattern representing one of the 4 terrain patterns
         self.pattern = pattern
         """
