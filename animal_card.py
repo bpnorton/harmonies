@@ -2,7 +2,6 @@
 Animal Card
 """
 
-import animal
 import animal_cube
 
 class AnimalCard:
@@ -12,7 +11,7 @@ class AnimalCard:
         self.animal = animal # An Animal object
         self.animal_cubes = []
         self.image = image
-        for val in self.point_values:
-            self.animal_cubes.append(AnimalCube(self.animal))
+        for _ in self.point_values:
+            self.animal_cubes.append(animal_cube.AnimalCube())
 
     
