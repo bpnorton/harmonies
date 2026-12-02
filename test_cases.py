@@ -7,7 +7,6 @@ import terrain_token as tt
 import terrain_configuration as tc
 import animal_card
 import animal
-import animal_cube
 
 def test_terrain_token():
     passed = True

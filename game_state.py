@@ -9,7 +9,7 @@ import scoring
 import player
 from animal_card import AnimalCard
 from animal import Animal
-from terrain_configuration import TerrainConfiguration, TerrainPattern
+from terrain_configuration import TerrainConfiguration
 
 
 class GameLoop:

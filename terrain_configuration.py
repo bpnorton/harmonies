@@ -3,7 +3,6 @@ Create terrain configurations for animal habitats and other structures.
 """
 
 from enum import Enum, auto
-from terrain_token import TerrainToken
 from hex import Hex
 
 class TerrainPattern(Enum):
