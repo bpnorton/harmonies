@@ -25,8 +25,6 @@ class GameLoop:
         self.deck = [] # empty until function called
         # the num of available spaces on the board
         self.board_spaces = 23 # the board has 23 spaces
-        # the list which holds the points of everything a player has
-        self.score_lst = []
         # the current round of the game
         self.turns = 0
         # if the game is over or not
@@ -167,10 +165,11 @@ class GameLoop:
 
             turn_num += 1
 
-    def score_points(self, score_lst):
+    def score_points(self, player):
         """
-        Declare the victor at the end of the game ?
+        Record a player's current score
         """
+        player.record_score()
         
 
     def end_game(self, tokens, board_spaces):
