@@ -19,12 +19,11 @@ class GameWindow(arcade.Window):
     Main window containing game board and cards
     """
 
-    def __init__(self, width, height, title):
+    def __init__(self, width, height, title, game_loop):
 
         super().__init__(width, height, title)
-        # Set window background color
         arcade.set_background_color((236,226,197,100))
-
+        self.game_loop = game_loop
         self.setup()
 
     def setup(self):
@@ -74,6 +73,7 @@ class GameWindow(arcade.Window):
             if len(self.holding) == 0:
                 for sprite in self.clickable_sprites:
                     if sprite.collides_with_point((x, y)):
+                            if sprite in
                         sprite.center_x = x
                         sprite.center_y = y
                         self.holding.append(sprite)
@@ -86,7 +86,6 @@ class GameWindow(arcade.Window):
         for sprite in self.holding:
             sprite.center_x = x
             sprite.center_y = y
-        self.check_board_hover(x, y)
 
 
     def card_shadows(self):
@@ -160,13 +159,6 @@ class GameWindow(arcade.Window):
         big_circle = arcade.shape_list.create_ellipse(x, y, big_radius, big_radius, color)
         token_spots.append(big_circle)
         return token_spots
-
-    def check_board_hover(self, x, y):
-        for hex_coords in self.hex_centers:
-            if math.sqrt((x - hex_coords[0]) ** 2 + (y - hex_coords[1]) ** 2) < 70:
-                for triangle in self.board_hexes:
-                    if hex_coords in triangle.points:
-                        triangle.colors = (0, 000, 10, 255)
 
 # Main
 if __name__ == "__main__":

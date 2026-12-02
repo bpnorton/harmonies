@@ -5,6 +5,7 @@ import math
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 600
 SCREEN_TITLE = "Harmonies"
+ANIMAL_SCALE = 0.5
 
 class StartWindow(arcade.Window):
     """
@@ -53,10 +54,29 @@ class StartWindow(arcade.Window):
                                      font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 20,
                                      width = SCREEN_WIDTH, align = "center"))
 
+        # Initialize animals
+        self.all_sprites = arcade.SpriteList()
+
+        self.bear = arcade.Sprite("Sprites/GrizzlyBear.png", ANIMAL_SCALE)
+        self.bear.bottom = 10
+        self.bear.left = self.width - 150
+        self.all_sprites.append(self.bear)
+
+        self.macaw = arcade.Sprite("Sprites/Macaw.png", ANIMAL_SCALE / 3)
+        self.macaw.bottom = 425
+        self.macaw.right = 130
+        self.all_sprites.append(self.macaw)
+
+        self.peacock = arcade.Sprite("Sprites/Peacock.png", ANIMAL_SCALE)
+        self.peacock.bottom = 10
+        self.peacock.right = 150
+        self.all_sprites.append(self.peacock)
+
 
     def on_draw(self):
         self.clear()
         self.manager.draw()
+        self.all_sprites.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:

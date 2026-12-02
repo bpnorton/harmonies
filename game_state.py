@@ -29,53 +29,50 @@ class GameLoop:
         for player in players:
             self.players.append(Player(player))
         # the bag of tokens
-        self.tokens = [] # empty until function is called
+        self.token_bag = [] # empty until function is called
+        self.token_spots = [[],[],[],[],[]]
         self.deck = [] # empty until function called
         # the num of available spaces on the board
         self.board_spaces = 23 # the board has 23 spaces
         # the list which holds the points of everything a player has
         self.score_lst = []
+        self.fill_bag()
+
 
     # fill tokens list with number of tokens allowed in game
-    def fill_bag(self, tokens):
+    def fill_bag(self):
         # water tokens
         for _ in range(0, 23):
-            tokens.append(terrain_token.TerrainToken(0))
+            self.token_bag.append(terrain_token.TerrainToken(0))
 
         # grass/fields tokens
         for _ in range(0, 19):
-            tokens.append(terrain_token.TerrainToken(1))
+            self.token_bag.append(terrain_token.TerrainToken(1))
             
         # stone tokens
         for _ in range(0, 23):
-            tokens.append(terrain_token.TerrainToken(2))
+            self.token_bag.append(terrain_token.TerrainToken(2))
 
         # wood tokens
         for _ in range(0, 21):
-            tokens.append(terrain_token.TerrainToken(3))
+            self.token_bag.append(terrain_token.TerrainToken(3))
 
         # leaves tokens
         for _ in range(0, 19):
-            tokens.append(terrain_token.TerrainToken(4))
+            self.token_bag.append(terrain_token.TerrainToken(4))
 
         # brick tokens
         for _ in range(0, 15):
-            tokens.append(terrain_token.TerrainToken(5))
+            self.token_bag.append(terrain_token.TerrainToken(5))
+        random.shuffle(self.token_bag)
 
     # add tokens to pentagon board thing
-    def fill_pentagon(self, tokens):
-        random.shuffle(tokens)
-        token_pile = []
-        five_token_piles = []
-
-        for _ in range(0, 5):
-            for _ in range(0, 3):
-                token_pile.append(tokens.pop())
-            five_token_piles.append(token_pile)
-
-        # refill token spots after they are taken!!
-
-        return five_token_piles
+    def fill_pentagon(self):
+        random.shuffle(self.token_bag)
+        for pile in self.token_spots:
+            if len(pile) == 0:
+                while len(pile) < 3:
+                    pile.append(self.token_bag.pop())
         
 
     # fill deck with cards allowed in game
@@ -90,16 +87,17 @@ class GameLoop:
                 pattern = animal["pattern"]
                 required_tokens = animal["required_tokens"]
                 sprite_img = animal["sprite_img"]
+                card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
-                animal_card = AnimalCard(built_animal, tuple(point_values), terrain_config)
+                animal_card = AnimalCard(built_animal, tuple(point_values), card_img)
                 deck.append(animal_card)
             random.shuffle(deck)
 
-    def fill_shop(self, deck):
+    def fill_shop(self):
         shop = []
         while len(shop) < 5:
-            shop.pop(deck)
+            shop.pop
         return shop
 
     # uses current player and goes through steps of a turn

@@ -23,11 +23,11 @@ class Player:
         self.game_window - game_window.GameWindow()
 
     # player takes a card from the deck
-    def take_card(self, uncompleted_cards):
-        uncompleted_cards = []
-        uncompleted_cards.append(game_state.fill_shop(random.randint(0, 4)))
-
-        return uncompleted_cards
+    def take_card(self, card):
+        if len(self.uncompleted_cards) < 4:
+            self.uncompleted_cards.append(card)
+            return True
+        else: return False
 
     # player takes tokens from wheel and replaces them
     def grab_tokens(self, tokens):
