@@ -19,10 +19,14 @@ class GameLoop:
     def __init__(self, players):
         # a player object
         self.player = players
+        # current turn value
+        self.current_player = players[0] # player 1 starts the game
         # the bag of tokens
         self.token_bag = [] # empty until function is called
         self.token_shop = [[],[],[],[],[]]
+        # the deck and card shop
         self.deck = [] # empty until function called
+        self.deck_shop = [] # empty until function called
         # the num of available spaces on the board
         self.board_spaces = 23 # the board has 23 spaces
         # the current round of the game
@@ -69,7 +73,7 @@ class GameLoop:
             while len(pile) < 3:
                 pile.append(self.token_bag.pop())
 
-    def fill_deck(self, deck):
+    def fill_deck(self):
         """
         Load all of the animal cards into the game.
         """
@@ -84,18 +88,19 @@ class GameLoop:
                 sprite_img = animal["sprite_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
-                animal_card = AnimalCard(built_animal, tuple(point_values))
-                deck.append(animal_card)
-                random.shuffle(deck)
+                # TODO: bear card is temporary and example case! 
+                # add code to change animals depending on card
+                animal_card = AnimalCard(built_animal, tuple(point_values), "BearCard.png")
+                self.deck.append(animal_card)
+                random.shuffle(self.deck)
 
-    def fill_shop(self, deck):
+    def fill_shop(self):
         """
         load cards from the deck into the pool of 5 on display
         """
-        shop = []
-        while len(shop) <= 5:
-            shop = deck.pop()
-        return shop
+        for shop in self.deck_shop:
+            while len(shop) <= 5:
+                shop.append(self.deck.pop())
 
     """
     FUCTIONS FOR PLAYERS TO MODIFY GAME STATE
@@ -117,7 +122,7 @@ class GameLoop:
         return player_list
     
     # player takes a card from the deck
-    def take_card(self, player, deck, fill_shop):
+    def take_card(self, player, deck, fill_shop, deck_shop):
         """
         Player takes a card from the deck
         return: The card that the player adds to their deck
@@ -127,28 +132,36 @@ class GameLoop:
 
         # ask player to pick a card
         user_pick = int(input("Pick a card from the shop (0-4): "))
-        card = fill_shop.pop(user_pick)
+        card = deck_shop[user_pick]
 
         # append picked card to players hand
         player.uncompleted_cards.append(card)
 
         # refill shop
-        fill_shop()
-
-        return card
+        fill_shop(self, deck)
 
     # player takes tokens from the pile
-    def grab_tokens(self):
+    def grab_tokens(self, tokens, fill_pentagon, token_shop):
         """
         Player grabs tokens from the token wheel
         return: Tokens that the player takes
         """
+        # selected tokens list
+        selected_tokens = []
+
+        # call fill pentagon
         fill_pentagon(self, tokens)
+
+        # ask player to pick token pile
         user_pick = int(input("Pick one group of tokens from the pentagon (0-4): "))
-        token = fill_pentagon.pop(user_pick)
+        token = token_shop[user_pick]
+
+        # append picked tokens to players hand
+        selected_tokens.append(token)
 
         fill_pentagon(self, tokens)
-        return token
+
+        return selected_tokens
 
     def current_turn(self, player, deck, tokens, take_card, grab_tokens, turn_num, game_over):
         """
