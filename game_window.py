@@ -45,6 +45,9 @@ class GameWindow(arcade.Window):
         self.clickable_sprites = arcade.SpriteList()
         self.holding = arcade.SpriteList()
 
+        for token in self.token_spots:
+            self.clickable_sprites.append(token)
+
         self.bear = arcade.Sprite("Sprites/GrizzlyBear.png", ANIMAL_SCALE)
         self.bear.bottom = 10
         self.bear.right = self.width - 10
@@ -67,7 +70,6 @@ class GameWindow(arcade.Window):
         self.token_shop.center_x = 950
         self.token_shop.center_y = 600
         self.all_sprites.append(self.token_shop)
-        self.clickable_sprites.append(self.token_shop)
 
 
 
@@ -84,21 +86,19 @@ class GameWindow(arcade.Window):
             if self.on_hex(x, y) is not None:
                 hex = self.on_hex(x, y)
 
-                if len(self.holding) == 0:
-                    for sprite in self.clickable_sprites:
-                        if sprite.collides_with_point((x, y)):
-                            if sprite in self.clickable_sprites:
-                                sprite.center_x = x
-                                sprite.center_y = y
-                            self.holding.append(sprite)
-                else:
-                    for sprite in self.holding:
-                        self.holding.remove(sprite)
-                        sprite.center_x = x
-                        sprite.center_y = y
-            # Click on a card
+            if len(self.holding) == 0:
+                for sprite in self.clickable_sprites:
+                    if sprite.collides_with_point((x, y)):
+                        if sprite in self.clickable_sprites:
+                            sprite.center_x = x
+                            sprite.center_y = y
+                        self.holding.append(sprite)
             else:
-                print(x, y)
+                for sprite in self.holding:
+                    self.holding.remove(sprite)
+                    sprite.center_x = x
+                    sprite.center_y = y
+            # Click on a card
             # Click on the token shop
             # Click on a token
 
@@ -181,10 +181,8 @@ class GameWindow(arcade.Window):
             token = arcade.Sprite(self.game_loop.token_shop[i][0].sprite_img, TOKEN_SCALE)
             token.center_x = coords[i][0]
             token.center_y = coords[i][1]
+            print(f"Token {i + 1} at {token.center_x}, {token.center_y}")
             token_spots.append(token)
-
-
-        # Create the shapes
 
         return token_spots
 
@@ -194,6 +192,11 @@ class GameWindow(arcade.Window):
             if math.sqrt((hex_x - x)**2 + (hex_y - y)**2) < 68:
                 return hex
         return None
+
+    def on_token_shop(self, x, y):
+        for coords in ((819,635),(982,751),(1150,635),(1095,440),(875,440)):
+            if math.sqrt((coords[0] - x)**2 + (coords[1] - y)**2) < 68:
+                return self.game_loop.token_shop[coords]
 
 # Main
 if __name__ == "__main__":
