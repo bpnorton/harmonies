@@ -72,7 +72,7 @@ def test_terrain_configuration():
     passed = True
 
     hare_line3 = animal_card.AnimalCard(animal.Animal('Hare', 'NA',
-                                 tc.TerrainConfiguration(tc.TerrainPattern.LINE3, [[1], [1], [5, 5]])), (6, 11, 15))
+                                 tc.TerrainConfiguration(tc.TerrainPattern.LINE3, [[1], [1], [5, 5]])), (6, 11, 15), '')
     node1 = hex.Hex("1", (0,0))
     node2 = hex.Hex("2", (1,0))
     node3 = hex.Hex("3", (2,0))
@@ -91,7 +91,7 @@ def test_terrain_configuration():
         passed = False
 
     hare_hat = animal_card.AnimalCard(animal.Animal('Hare', 'NA',
-                                     tc.TerrainConfiguration(tc.TerrainPattern.HAT, [[1], [1], [5, 5]])), (6, 11, 15))
+                                     tc.TerrainConfiguration(tc.TerrainPattern.HAT, [[1], [1], [5, 5]])), (6, 11, 15), '')
     node1.add_neighbor(node2, 4)
     node1.add_neighbor(node3, 0)
     if (hare_hat.animal.terrain_config.validate(node1)) == False:
