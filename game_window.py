@@ -15,6 +15,7 @@ SCREEN_TITLE = "Harmonies"
 ANIMAL_SCALE = 0.3
 ROOT3 = math.sqrt(3)
 SHOP_SCALE = 0.6
+TOKEN_SCALE = 1.0
 
 
 class GameWindow(arcade.Window):
@@ -73,9 +74,9 @@ class GameWindow(arcade.Window):
     def on_draw(self):
         self.clear()
         self.card_shadows.draw()
-        self.token_spots.draw()
         self.board_hexes.draw()
         self.all_sprites.draw()
+        self.token_spots.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
@@ -175,6 +176,12 @@ class GameWindow(arcade.Window):
 
     def token_spots(self):
         token_spots = arcade.SpriteList()
+        coords = ((819,635),(982,751),(1150,635),(1095,440),(875,440))
+        for i in range(len(coords)):
+            token = arcade.Sprite(self.game_loop.token_shop[i][0].sprite_img, TOKEN_SCALE)
+            token.center_x = coords[i][0]
+            token.center_y = coords[i][1]
+            token_spots.append(token)
 
 
         # Create the shapes
