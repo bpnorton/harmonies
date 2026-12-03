@@ -14,6 +14,7 @@ SCREEN_HEIGHT = 900
 SCREEN_TITLE = "Harmonies"
 ANIMAL_SCALE = 0.3
 ROOT3 = math.sqrt(3)
+SHOP_SCALE = 0.6
 
 
 class GameWindow(arcade.Window):
@@ -61,6 +62,12 @@ class GameWindow(arcade.Window):
         self.all_sprites.append(self.alligator)
         self.clickable_sprites.append(self.alligator)
 
+        self.token_shop = arcade.Sprite("Sprites/TokenShop.png", SHOP_SCALE)
+        self.token_shop.center_x = 950
+        self.token_shop.center_y = 600
+        self.all_sprites.append(self.token_shop)
+        self.clickable_sprites.append(self.token_shop)
+
 
 
     def on_draw(self):
@@ -71,20 +78,29 @@ class GameWindow(arcade.Window):
         self.all_sprites.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
-        print(self.on_hex(x, y))
         if button == arcade.MOUSE_BUTTON_LEFT:
-            if len(self.holding) == 0:
-                for sprite in self.clickable_sprites:
-                    if sprite.collides_with_point((x, y)):
-                        if sprite in self.clickable_sprites:
-                            sprite.center_x = x
-                            sprite.center_y = y
-                        self.holding.append(sprite)
+            # Click on a hex
+            if self.on_hex(x, y) is not None:
+                hex = self.on_hex(x, y)
+
+                if len(self.holding) == 0:
+                    for sprite in self.clickable_sprites:
+                        if sprite.collides_with_point((x, y)):
+                            if sprite in self.clickable_sprites:
+                                sprite.center_x = x
+                                sprite.center_y = y
+                            self.holding.append(sprite)
+                else:
+                    for sprite in self.holding:
+                        self.holding.remove(sprite)
+                        sprite.center_x = x
+                        sprite.center_y = y
+            # Click on a card
             else:
-                for sprite in self.holding:
-                    self.holding.remove(sprite)
-                    sprite.center_x = x
-                    sprite.center_y = y
+                print(x, y)
+            # Click on the token shop
+            # Click on a token
+
 
 
 
@@ -158,16 +174,11 @@ class GameWindow(arcade.Window):
         return board_hexes, hex_centers
 
     def token_spots(self):
-        token_spots = arcade.shape_list.ShapeElementList()
-        # To change token dimensions, spacing, color, change these values
-        color = (195, 180, 165, 255)
-        big_radius = 200
-        radius = 15
+        token_spots = arcade.SpriteList()
+
+
         # Create the shapes
-        x = 950
-        y = 500
-        big_circle = arcade.shape_list.create_ellipse(x, y, big_radius, big_radius, color)
-        token_spots.append(big_circle)
+
         return token_spots
 
     def on_hex(self, x, y):
