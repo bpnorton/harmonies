@@ -6,10 +6,10 @@ import json
 import random
 import terrain_token
 import scoring
-import player
+from player import Player
 from animal_card import AnimalCard
 from animal import Animal
-from terrain_configuration import TerrainConfiguration, TerrainPattern
+from terrain_configuration import TerrainConfiguration
 
 
 class GameLoop:
@@ -18,19 +18,24 @@ class GameLoop:
     """
     def __init__(self, players):
         # a player object
-        self.player = players
+        self.players = []
+        for string in players:
+            self.players.append(Player(string))
+        random.shuffle(self.players)
         # current turn value
         self.current_player = players[0] # player 1 starts the game
-        # the bag of tokens
-        self.token_bag = [] # empty until function is called
+        # Initialize bag of tokens
+        self.token_bag = []
+        self.fill_bag()
+        # Initialize token shop
         self.token_shop = [[],[],[],[],[]]
-        # the deck and card shop
-        self.deck = [] # empty until function called
-        self.deck_shop = [] # empty until function called
-        # the num of available spaces on the board
-        self.board_spaces = 23 # the board has 23 spaces
-        # the current round of the game
-        self.turns = 0
+        self.fill_pentagon()
+        # Initialize deck
+        self.deck = []
+        self.fill_deck()
+        # Initialize card shop
+        self.card_shop = []
+        self.fill_card_shop()
         # if the game is over or not
         self.game_over = False
 
@@ -96,16 +101,15 @@ class GameLoop:
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
 
-    def fill_shop(self):
+    def fill_card_shop(self):
         """
         load cards from the deck into the pool of 5 on display
         """
-        for shop in self.deck_shop:
-            while len(shop) <= 5:
-                shop.append(self.deck.pop())
+        while len(self.card_shop) < 5:
+            self.card_shop.append(self.deck.pop())
 
     """
-    FUCTIONS FOR PLAYERS TO MODIFY GAME STATE
+    FUNCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
     """
 

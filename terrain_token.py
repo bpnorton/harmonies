@@ -26,6 +26,14 @@ terrain_type_info = {
     TerrainType.BRICK: [2, TerrainType.STONE, TerrainType.WOOD, TerrainType.BRICK]
 }
 
+sprite_match = {
+TerrainType.WATER: "Sprites/WaterToken.png",
+    TerrainType.GRASS: "Sprites/GrassToken.png",
+    TerrainType.STONE: "Sprites/StoneToken.png",
+    TerrainType.WOOD: "Sprites/WoodToken.png",
+    TerrainType.LEAVES: "Sprites/LeavesToken.png",
+    TerrainType.BRICK: "Sprites/BrickToken.png"
+}
 
 class TerrainToken:
     """
@@ -41,6 +49,8 @@ class TerrainToken:
             self.placeable_on = terrain_type_info[self.type][1:]
         else:
             self.placeable_on = []
+
+        self.sprite_img = sprite_match[self.type]
 
     def is_placeable(self, height, type_below):
         """

@@ -2,9 +2,6 @@
 Game board node (represents a hexagonal piece of the game board)
 
 """
-
-import terrain_token
-
 class Hex:
     """
     Represents one hexagonal spot on the board
@@ -57,7 +54,7 @@ class Hex:
         """
         self.neighbors[direction] = neighbor
 
-    def to_string(self):
+    def __repr__(self):
         string = self.name
         if self.tokens == []:
             return "Hex " + string + " is empty"
