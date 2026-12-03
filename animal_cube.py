@@ -2,10 +2,6 @@
 Animal Cube
 """
 
-import animal
-import animal_card
-from hex import Hex
-
 class AnimalCube:
 
     def __init__(self):

@@ -2,9 +2,6 @@
 Game board node (represents a hexagonal piece of the game board)
 
 """
-
-import terrain_token
-
 class Hex:
     """
     Represents one hexagonal spot on the board
