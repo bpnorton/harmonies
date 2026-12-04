@@ -92,7 +92,7 @@ class GameLoop:
                 required_tokens = animal["required_tokens"]
                 sprite_img = animal["sprite_img"]
                 # replace BearCard.png with card_img when we have them ready
-                card_img = animal["card_img"]
+               # card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
                 # TODO: bear card is temporary and example case! 
