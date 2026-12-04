@@ -1,11 +1,6 @@
 import arcade
 from arcade import gui
-import math
-
-SCREEN_WIDTH = 800
-SCREEN_HEIGHT = 600
-SCREEN_TITLE = "Harmonies"
-ANIMAL_SCALE = 0.5
+import constants
 
 class StartWindow(arcade.Window):
     """
@@ -23,14 +18,14 @@ class StartWindow(arcade.Window):
         self.setup()
 
     def setup(self):
-        center_x = SCREEN_WIDTH / 2
+        center_x = constants.START_WIDTH / 2
         # Initialize title
         self.manager.add(gui.UILabel(x=0, y=480, text="Welcome To The Game Of", text_color=(236, 226, 197, 100),
                                      font_name=("Big Caslon", "Academy Engraved LET", "Arial"), font_size=20,
-                                     width=SCREEN_WIDTH, align="center"))
+                                     width=constants.START_WIDTH, align="center"))
         self.manager.add(gui.UILabel(x = 0, y = 360, text = "HARMONIES", text_color = (236,226,197,100),
                                      font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 80,
-                                     width = SCREEN_WIDTH, align = "center"))
+                                     width = constants.START_WIDTH, align = "center"))
         # Initialize text boxes
         box_width = 400
         boxes = []
@@ -45,29 +40,29 @@ class StartWindow(arcade.Window):
         self.manager.add(gui.UILabel(x=center_x - box_width/2, y=350, text="Please enter your player names:",
                                      text_color=(236, 226, 197, 100), font_size=12,
                                      font_name=("Big Caslon", "Academy Engraved LET", "Arial"),
-                                     width=SCREEN_WIDTH, align="left"))
+                                     width=constants.START_WIDTH, align="left"))
 
         # Initialize button
         button_width = 200
         self.manager.add(gui.UIFlatButton(x = center_x - button_width/2, y = 60, width = button_width, height = 40))
         self.manager.add(gui.UILabel(x = 0, y = 62, text = "Submit", text_color = (236,226,246,100),
                                      font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 20,
-                                     width = SCREEN_WIDTH, align = "center"))
+                                     width = constants.START_WIDTH, align = "center"))
 
         # Initialize animals
         self.all_sprites = arcade.SpriteList()
 
-        self.bear = arcade.Sprite("Sprites/GrizzlyBear.png", ANIMAL_SCALE)
+        self.bear = arcade.Sprite("Sprites/GrizzlyBear.png", constants.START_ANIMAL_SCALE)
         self.bear.bottom = 10
         self.bear.left = self.width - 150
         self.all_sprites.append(self.bear)
 
-        self.macaw = arcade.Sprite("Sprites/Macaw.png", ANIMAL_SCALE / 3)
+        self.macaw = arcade.Sprite("Sprites/Macaw.png", constants.START_ANIMAL_SCALE / 3)
         self.macaw.bottom = 425
         self.macaw.right = 130
         self.all_sprites.append(self.macaw)
 
-        self.peacock = arcade.Sprite("Sprites/Peacock.png", ANIMAL_SCALE)
+        self.peacock = arcade.Sprite("Sprites/Peacock.png", constants.START_ANIMAL_SCALE)
         self.peacock.bottom = 10
         self.peacock.right = 150
         self.all_sprites.append(self.peacock)
@@ -83,5 +78,5 @@ class StartWindow(arcade.Window):
             pass
 # Main
 if __name__ == "__main__":
-    start = StartWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    start = StartWindow(constants.START_WIDTH, constants.START_HEIGHT, constants.WINDOW_TITLE)
     arcade.run()
