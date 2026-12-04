@@ -8,16 +8,7 @@ import arcade
 import game_board
 import game_state
 import math
-
-SCREEN_WIDTH = 1440
-SCREEN_HEIGHT = 900
-SCREEN_TITLE = "Harmonies"
-ANIMAL_SCALE = 0.3
-ROOT3 = math.sqrt(3)
-SHOP_SCALE = 0.6
-SHOP_TOKEN_SCALE = 0.7
-TOKEN_SCALE = 0.9
-
+import constants
 
 class GameWindow(arcade.Window):
     """
@@ -46,25 +37,25 @@ class GameWindow(arcade.Window):
         self.holding = arcade.SpriteList()
         self.animal_sprites = arcade.SpriteList() # Just for fun, delete before finishing game
 
-        bear = arcade.Sprite("Sprites/GrizzlyBear.png", ANIMAL_SCALE)
+        bear = arcade.Sprite("Sprites/GrizzlyBear.png", constants.ANIMAL_SCALE)
         bear.bottom = 10
         bear.right = self.width - 10
         self.animal_sprites.append(bear)
         self.clickable_sprites.append(bear)
 
-        flamingo = arcade.Sprite("Sprites/Flamingo.png", ANIMAL_SCALE)
+        flamingo = arcade.Sprite("Sprites/Flamingo.png", constants.ANIMAL_SCALE)
         flamingo.top = self.height - 10
         flamingo.right = self.width - 10
         self.animal_sprites.append(flamingo)
         self.clickable_sprites.append(flamingo)
 
-        alligator = arcade.Sprite("Sprites/Alligator.png", ANIMAL_SCALE)
+        alligator = arcade.Sprite("Sprites/Alligator.png", constants.ANIMAL_SCALE)
         alligator.bottom = self.height/2
         alligator.right = self.width - 10
         self.animal_sprites.append(alligator)
         self.clickable_sprites.append(alligator)
 
-        self.token_shop = arcade.Sprite("Sprites/TokenShop.png", SHOP_SCALE)
+        self.token_shop = arcade.Sprite("Sprites/TokenShop.png", constants.SHOP_SCALE)
         self.token_shop.center_x = 950
         self.token_shop.center_y = 600
         self.animal_sprites.append(self.token_shop)
@@ -155,7 +146,7 @@ class GameWindow(arcade.Window):
         initial_x = 90
         initial_y = 575
         x = initial_x + 2 * hex_center_offset * coordinates[0] + hex_center_offset * coordinates[1]
-        y = initial_y - hex_center_offset*coordinates[1] * ROOT3
+        y = initial_y - hex_center_offset*coordinates[1] * constants.ROOT3
 
         return x,y
 
@@ -171,9 +162,9 @@ class GameWindow(arcade.Window):
             x, y = self.hex_to_grid(hex.coordinates)
             hex_centers.append((x, y))
             # Build a hex out of triangles
-            edge_points = [(x - hex_size,y - hex_size/ROOT3), (x - hex_size, y + hex_size/ROOT3),
-                           (x, y + 2*hex_size/ROOT3), (x + hex_size, y + hex_size/ROOT3),
-                           (x + hex_size, y - hex_size/ROOT3), (x, y - 2*hex_size/ROOT3)]
+            edge_points = [(x - hex_size,y - hex_size/constants.ROOT3), (x - hex_size, y + hex_size/constants.ROOT3),
+                           (x, y + 2*hex_size/constants.ROOT3), (x + hex_size, y + hex_size/constants.ROOT3),
+                           (x + hex_size, y - hex_size/constants.ROOT3), (x, y - 2*hex_size/constants.ROOT3)]
             for i in range(6):
                 triangle = arcade.shape_list.create_triangles_filled_with_colors(
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
@@ -184,9 +175,9 @@ class GameWindow(arcade.Window):
         token_spots = arcade.SpriteList()
         coords = ((822,633),(983,751),(1148,633),(1093,440),(877,440))
         for i in range(len(coords)):
-            token1 = arcade.Sprite(self.game_loop.token_shop[i][0].sprite_img, SHOP_TOKEN_SCALE)
-            token2 = arcade.Sprite(self.game_loop.token_shop[i][1].sprite_img, SHOP_TOKEN_SCALE)
-            token3 = arcade.Sprite(self.game_loop.token_shop[i][2].sprite_img, SHOP_TOKEN_SCALE)
+            token1 = arcade.Sprite(self.game_loop.token_shop[i][0].sprite_img, constants.SHOP_TOKEN_SCALE)
+            token2 = arcade.Sprite(self.game_loop.token_shop[i][1].sprite_img, constants.SHOP_TOKEN_SCALE)
+            token3 = arcade.Sprite(self.game_loop.token_shop[i][2].sprite_img, constants.SHOP_TOKEN_SCALE)
             token1.center_x = coords[i][0]
             token1.center_y = coords[i][1] + 25
             token_spots.append(token1)
@@ -215,5 +206,5 @@ class GameWindow(arcade.Window):
 
 # Main
 if __name__ == "__main__":
-    game = GameWindow(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE, game_state.GameLoop(["f","g"]))
+    game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE, game_state.GameLoop(["f","g"]))
     arcade.run()
