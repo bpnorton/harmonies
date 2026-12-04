@@ -114,23 +114,9 @@ class GameLoop:
     FUNCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
     """
-
-    # set up the number of players playing the game
-    def setup_players(self, num_players):
-        """
-        Set up the number of players playing the game.
-        """
-        player_list = []
-
-        for plynum in range(num_players):
-            name = input(f"Enter the name of player {plynum + 1}: ")
-            single_player = player.Player(name)
-            player_list.append(single_player)
-
-        return player_list
     
     # player takes a card from the deck
-    def take_card(self, player, deck, fill_shop, deck_shop):
+    def take_card(self, deck, fill_shop, deck_shop):
         """
         Player takes a card from the deck
         return: The card that the player adds to their deck
@@ -143,7 +129,7 @@ class GameLoop:
         card = deck_shop[user_pick]
 
         # append picked card to players hand
-        player.uncompleted_cards.append(card)
+        self.current_player.uncompleted_cards.append(card)
 
         # refill shop
         fill_shop(self, deck)
@@ -171,29 +157,29 @@ class GameLoop:
 
         return selected_tokens
 
-    def current_turn(self, player, deck, tokens, take_card, grab_tokens, turn_num, game_over):
+    def current_turn(self, players):
         """
         Keeps track of the steps of the current player turn.
         """
-        while not game_over:
-            current_player = player[turn_num % len(player)]
+        while not self.game_over:
+            current_player = self.current_player[turn_num % len(players)]
 
             # run player functions for actions
-            take_card(self, current_player, deck)
-            grab_tokens(self, tokens)
+            self.current_player.take_card(self, current_player, self.current_player.deck)
+            self.current_player.grab_tokens(self, self.current_player.tokens)
             current_player.place_cube(current_player.uncompleted_cards)
-            current_player.record_score(self.score_lst)
+            current_player.record_score(self.current_player.score_lst)
 
             turn_num += 1
 
-    def score_points(self, player):
+    def score_points(self):
         """
         Record a player's current score
         """
-        player.record_score()
+        scoring.score_game(self.current_player)
 
 
-    def end_game(self, player):
+    def end_game(self):
         """
         Declare the game finished, once there are no tokens, or a player
         has no open board spaces remaining.
@@ -201,7 +187,7 @@ class GameLoop:
         end = False
         if len(self.token_bag) > 3:
             end = True
-        for target_hex in player.game_board.hexes:
+        for target_hex in self.current_player.game_board.hexes:
             if target_hex.tokens == []:
                 break
             else:
