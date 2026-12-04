@@ -93,6 +93,8 @@ class GameLoop:
                 pattern = animal["pattern"]
                 required_tokens = animal["required_tokens"]
                 sprite_img = animal["sprite_img"]
+                # replace BearCard.png with card_img when we have them ready
+               # card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, sprite_img, terrain_config)
                 # TODO: bear card is temporary and example case! 
@@ -184,16 +186,24 @@ class GameLoop:
 
             turn_num += 1
 
-    def score_points(self, score_lst):
+    def score_points(self, player):
         """
-        Declare the victor at the end of the game ?
+        Record a player's current score
         """
-        
+        player.record_score()
 
-    def end_game(self, tokens, board_spaces):
+
+    def end_game(self, player):
         """
         Declare the game finished, once there are no tokens, or a player
         has no open board spaces remaining.
         """
-        pass
-
+        end = False
+        if len(self.token_bag) > 3:
+            end = True
+        for target_hex in player.game_board.hexes:
+            if target_hex.tokens == []:
+                break
+            else:
+                end = True
+        return end

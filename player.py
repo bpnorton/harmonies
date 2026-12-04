@@ -3,6 +3,7 @@ Player
 """
 
 import game_board
+import scoring
 
 class Player:
     """
@@ -16,6 +17,7 @@ class Player:
         # a list of cards the player has completed
         self.completed_cards = [] # player starts with no completed cards
         # construct the player's personal game board
+        self.score = 0
         self.game_board = game_board.GameBoard()
 
     def place_cube(self, uncompleted_cards):
@@ -24,8 +26,8 @@ class Player:
         """
         pass
 
-    def record_score(self, completed_cards):
+    def record_score(self):
         """
         Player records their score
         """
-        pass
+        self.score = scoring.score_game(self)
