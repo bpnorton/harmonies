@@ -10,7 +10,7 @@ class Hex:
     def __init__(self, name, coordinates):
         self.name = name
         self.tokens = [] # The board is empty at the start of the game
-        self.animal = None # No animals yet!
+        self.animal_cube = None # No animals yet!
         self.neighbors = [None for i in range(6)]
         self.coordinates = coordinates # A 2-tuple of ints describing where on the board it is
 
@@ -34,7 +34,7 @@ class Hex:
         track of the hexes where tokens were placed this turn
         :return: The removed token, if valid
         """
-        if self.animal is None and placed_this_turn is True:
+        if self.animal_cube is None and placed_this_turn is True:
             return self.tokens.pop(-1)
         return None
 
@@ -43,8 +43,10 @@ class Hex:
         :param animal_cube: The animal cube placed
         :return: Whether the placement is successful
         """
-        if True:
-            pass # TODO: validate animal placement
+        if animal_cube.animal.terrain_config.validate(self):
+            self.animal_cube = animal_cube
+            return True
+        return False
 
     def add_neighbor(self, neighbor, direction):
         """
@@ -56,7 +58,7 @@ class Hex:
 
     def __repr__(self):
         string = self.name
-        if self.tokens == []:
+        if not self.tokens:
             return "Hex " + string + " is empty"
         string += ":"
         for token in self.tokens:

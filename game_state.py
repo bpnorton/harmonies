@@ -30,6 +30,8 @@ class GameLoop:
         # Initialize token shop
         self.token_shop = [[],[],[],[],[]]
         self.fill_pentagon()
+        # Set up empty player token slots
+        self.tokens_taken = []
         # Initialize deck
         self.deck = []
         self.fill_deck()

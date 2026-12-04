@@ -12,6 +12,6 @@ class AnimalCard:
         self.animal_cubes = []
         self.image = image
         for _ in self.point_values:
-            self.animal_cubes.append(animal_cube.AnimalCube())
+            self.animal_cubes.append(animal_cube.AnimalCube(self.animal))
 
     

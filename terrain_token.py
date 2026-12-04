@@ -4,6 +4,7 @@ Terrain Token
 """
 
 from enum import Enum
+import arcade
 
 class TerrainType(Enum):
     """
@@ -41,6 +42,7 @@ class TerrainToken:
     Can have one of six types
     """
     def __init__(self, type):
+
         self.type = TerrainType(type) # An int representing one of 6 terrain types
         # An int representing the max height it can be placed (STARTS AT 1)
         self.max_height = terrain_type_info[self.type][0]

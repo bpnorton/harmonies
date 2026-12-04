@@ -4,8 +4,9 @@ Animal Cube
 
 class AnimalCube:
 
-    def __init__(self):
-        self.Hex = None
+    def __init__(self, animal):
+        self.hex = None
+        self.animal = animal
 
     def is_placed(self):
-        return self.Hex is not None
+        return self.hex is not None
