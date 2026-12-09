@@ -108,14 +108,14 @@ class GameLoop:
                 name = animal["name"]
                 pattern = animal["pattern"]
                 required_tokens = animal["required_tokens"]
-                sprite_img = animal["sprite_img"]
+                # sprite_img = animal["sprite_img"]
                 # replace BearCard.png with card_img when we have them ready
                # card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
-                built_animal = Animal(name, sprite_img, terrain_config)
-                # TODO: bear card is temporary and example case! 
+                built_animal = Animal(name, "Sprites/Penguin.png", terrain_config)
+                # TODO: penguin card is temporary and example case!
                 # add code to change animals depending on card
-                animal_card = AnimalCard(built_animal, tuple(point_values), "BearCard.png")
+                animal_card = AnimalCard(built_animal, tuple(point_values), "PenguinCard.png")
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
 

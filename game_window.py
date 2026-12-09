@@ -34,30 +34,17 @@ class GameWindow(arcade.Window):
         # Initialize sprites
         self.clickable_sprites = arcade.SpriteList()
         self.holding = arcade.SpriteList()
-        self.animal_sprites = arcade.SpriteList() # Just for fun, delete before finishing game
-
-        bear = arcade.Sprite("Sprites/GrizzlyBear.png", constants.ANIMAL_SCALE)
-        bear.bottom = 10
-        bear.right = self.width - 10
-        self.animal_sprites.append(bear)
-        self.clickable_sprites.append(bear)
-
-        flamingo = arcade.Sprite("Sprites/Flamingo.png", constants.ANIMAL_SCALE)
-        flamingo.top = self.height - 10
-        flamingo.right = self.width - 10
-        self.animal_sprites.append(flamingo)
-        self.clickable_sprites.append(flamingo)
-
-        alligator = arcade.Sprite("Sprites/Alligator.png", constants.ANIMAL_SCALE)
-        alligator.bottom = self.height/2
-        alligator.right = self.width - 10
-        self.animal_sprites.append(alligator)
-        self.clickable_sprites.append(alligator)
+        self.base_sprites = arcade.SpriteList()
 
         self.token_shop = arcade.Sprite("Sprites/TokenShop.png", constants.SHOP_SCALE)
         self.token_shop.center_x = 950
         self.token_shop.center_y = 600
-        self.animal_sprites.append(self.token_shop)
+        self.base_sprites.append(self.token_shop)
+
+    # Game loop stuff
+        self.players = self.game_loop.players
+        self.placed_this_turn = []
+
 
 
 
@@ -65,9 +52,10 @@ class GameWindow(arcade.Window):
         self.clear()
         self.card_shadows.draw()
         self.board_hexes.draw()
-        self.animal_sprites.draw()
+        self.base_sprites.draw()
         for spot in self.game_loop.token_shop:
             spot.draw()
+        #self.draw_hexes()
         # self.tokens_taken.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
@@ -76,13 +64,7 @@ class GameWindow(arcade.Window):
             if self.on_hex(x, y) is not None:
                 hex = self.on_hex(x, y)
 
-            if len(self.holding) == 0:
-                for sprite in self.clickable_sprites:
-                    if sprite.collides_with_point((x, y)):
-                        if sprite in self.clickable_sprites:
-                            sprite.center_x = x
-                            sprite.center_y = y
-                        self.holding.append(sprite)
+
             else:
                 for sprite in self.holding:
                     self.holding.remove(sprite)
@@ -103,9 +85,6 @@ class GameWindow(arcade.Window):
         for sprite in self.holding:
             sprite.center_x = x
             sprite.center_y = y
-
-    def update(self):
-        pass
 
 
     def card_shadows(self):
@@ -187,5 +166,6 @@ class GameWindow(arcade.Window):
 
 # Main
 if __name__ == "__main__":
-    game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE, game_state.GameLoop(["f","g"]))
+    game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE,
+                      game_state.GameLoop(["Charlie","Ben", "Tristan"]))
     arcade.run()
