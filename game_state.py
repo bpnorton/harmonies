@@ -5,6 +5,7 @@ The Game State
 import json
 import random
 import terrain_token
+import arcade
 import scoring
 from player import Player
 from animal_card import AnimalCard
@@ -28,7 +29,9 @@ class GameLoop:
         self.token_bag = []
         self.fill_bag()
         # Initialize token shop
-        self.token_shop = [[],[],[],[],[]]
+        self.token_shop = [arcade.SpriteList(), arcade.SpriteList(),
+                           arcade.SpriteList(), arcade.SpriteList(),
+                           arcade.SpriteList()]
         self.fill_pentagon()
         # Set up empty player token slots
         self.tokens_taken = []
@@ -76,9 +79,22 @@ class GameLoop:
         """
         Add tokens to the pentagon for the players to grab from.
         """
-        for pile in self.token_shop:
-            while len(pile) < 3:
-                pile.append(self.token_bag.pop())
+        coords = ((822, 633), (983, 751), (1148, 633), (1093, 440), (877, 440))
+        for i in range(len(self.token_shop)):
+            spot = self.token_shop[i]
+            while len(spot) < 3:
+                token1 = self.token_bag.pop()
+                token2 = self.token_bag.pop()
+                token3 = self.token_bag.pop()
+                token1.center_x = coords[i][0]
+                token1.center_y = coords[i][1] + 25
+                spot.append(token1)
+                token2.center_x = coords[i][0] - 30
+                token2.center_y = coords[i][1] - 18
+                spot.append(token2)
+                token3.center_x = coords[i][0] + 30
+                token3.center_y = coords[i][1] - 18
+                spot.append(token3)
 
     def fill_deck(self):
         """

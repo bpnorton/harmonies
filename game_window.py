@@ -32,7 +32,6 @@ class GameWindow(arcade.Window):
 
 
         # Initialize sprites
-        self.token_spots = self.token_spots()
         self.clickable_sprites = arcade.SpriteList()
         self.holding = arcade.SpriteList()
         self.animal_sprites = arcade.SpriteList() # Just for fun, delete before finishing game
@@ -67,7 +66,8 @@ class GameWindow(arcade.Window):
         self.card_shadows.draw()
         self.board_hexes.draw()
         self.animal_sprites.draw()
-        self.token_spots.draw()
+        for spot in self.game_loop.token_shop:
+            spot.draw()
         # self.tokens_taken.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
@@ -170,25 +170,6 @@ class GameWindow(arcade.Window):
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
                 board_hexes.append(triangle)
         return board_hexes, hex_centers
-
-    def token_spots(self):
-        token_spots = arcade.SpriteList()
-        coords = ((822,633),(983,751),(1148,633),(1093,440),(877,440))
-        for i in range(len(coords)):
-            token1 = arcade.Sprite(self.game_loop.token_shop[i][0].sprite_img, constants.SHOP_TOKEN_SCALE)
-            token2 = arcade.Sprite(self.game_loop.token_shop[i][1].sprite_img, constants.SHOP_TOKEN_SCALE)
-            token3 = arcade.Sprite(self.game_loop.token_shop[i][2].sprite_img, constants.SHOP_TOKEN_SCALE)
-            token1.center_x = coords[i][0]
-            token1.center_y = coords[i][1] + 25
-            token_spots.append(token1)
-            token2.center_x = coords[i][0] - 30
-            token2.center_y = coords[i][1] - 18
-            token_spots.append(token2)
-            token3.center_x = coords[i][0] + 30
-            token3.center_y = coords[i][1] - 18
-            token_spots.append(token3)
-
-        return token_spots
 
     def on_hex(self, x, y):
         for hex in self.game_board.hexes:

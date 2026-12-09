@@ -3,6 +3,7 @@ Terrain Token
 
 """
 
+import constants
 from enum import Enum
 import arcade
 
@@ -36,12 +37,14 @@ TerrainType.WATER: "Sprites/WaterToken.png",
     TerrainType.BRICK: "Sprites/BrickToken.png"
 }
 
-class TerrainToken:
+class TerrainToken(arcade.Sprite):
     """
     To be placed on the board to create habitats
     Can have one of six types
     """
     def __init__(self, type):
+
+        super().__init__(sprite_match[TerrainType(type)], constants.SHOP_TOKEN_SCALE)
 
         self.type = TerrainType(type) # An int representing one of 6 terrain types
         # An int representing the max height it can be placed (STARTS AT 1)
