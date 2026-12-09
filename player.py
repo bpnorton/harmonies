@@ -25,9 +25,3 @@ class Player:
         Player places a cube on the board
         """
         pass
-
-    def record_score(self):
-        """
-        Player records their score
-        """
-        self.score = scoring.score_game(self)
