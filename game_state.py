@@ -110,7 +110,7 @@ class GameLoop:
                 required_tokens = animal["required_tokens"]
                 # sprite_img = animal["sprite_img"]
                 # replace BearCard.png with card_img when we have them ready
-               # card_img = animal["card_img"]
+                #card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
                 built_animal = Animal(name, "Sprites/Penguin.png", terrain_config)
                 # TODO: penguin card is temporary and example case!
@@ -187,6 +187,17 @@ class GameLoop:
             current_player.record_score(self.current_player.score_lst)
 
             turn_num += 1
+
+        # ask if player picked up card this turn
+        # did they place tokens?
+        # basically check player has done all the things
+        # add in conditionals for when tokens can be placed
+            # is there already a token in the spot? etc
+            # player can currently select multiple token piles
+        # turns should not end until player has satisfied:
+            # taken from pentagon
+            # tokens taken list is empty
+        # both of these must be true
 
     def score_points(self):
         """
