@@ -3,6 +3,7 @@ Here lives the GUI!
 
 oh boy here we go...
 """
+import token
 
 import arcade
 import game_board
@@ -18,7 +19,7 @@ class GameWindow(arcade.Window):
     def __init__(self, width, height, title, game_loop):
 
         super().__init__(width, height, title)
-        arcade.set_background_color((236,226,197,100))
+        arcade.set_background_color(constants.BACKGROUND_COLOR)
         self.game_loop = game_loop
         self.setup()
 
@@ -41,6 +42,8 @@ class GameWindow(arcade.Window):
         self.token_shop.center_y = 600
         self.base_sprites.append(self.token_shop)
 
+        self.stuff_on_board = arcade.SpriteList()
+
     # Game loop stuff
         self.players = self.game_loop.players
         self.placed_this_turn = []
@@ -55,14 +58,21 @@ class GameWindow(arcade.Window):
         self.base_sprites.draw()
         for spot in self.game_loop.token_shop:
             spot.draw()
+        self.game_loop.tokens_taken.draw()
+        self.stuff_on_board.draw()
         #self.draw_hexes()
         # self.tokens_taken.draw()
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
+            print(x,y)
             # Click on a hex
             if self.on_hex(x, y) is not None:
                 hex = self.on_hex(x, y)
+                if len(self.holding) != 0:
+                    hex.add_token(self.holding[0])
+                    self.holding.pop()
+                    self.stuff_on_board = self.fill_board()
 
 
             else:
@@ -71,12 +81,15 @@ class GameWindow(arcade.Window):
                     sprite.center_x = x
                     sprite.center_y = y
             # Click on a card
-            # Click on the token shop
-            if self.on_token_shop(x, y) != -1:
-                chosen_pile = self.game_loop.token_shop[self.on_token_shop(x, y)]
-                while chosen_pile:
-                    self.game_loop.tokens_taken.append(chosen_pile.pop())
+            # Click on a token pile
+            if not self.game_loop.tokens_taken_this_turn:
+                if self.on_token_shop(x, y) != -1:
+                    chosen_pile = self.game_loop.token_shop[self.on_token_shop(x, y)]
+                    self.game_loop.take_tokens(chosen_pile)
             # Click on a token
+            for token in self.game_loop.tokens_taken:
+                if token.collides_with_point((x, y)):
+                    self.holding.append(token)
 
 
 
@@ -120,6 +133,10 @@ class GameWindow(arcade.Window):
             card_shadows.append(lower_right)
         return card_shadows
 
+    def token_shadow(self):
+        token_shadow = arcade.shape_list.ShapeElementList()
+
+
     def hex_to_grid(self, coordinates):
         hex_center_offset = 70
         initial_x = 90
@@ -149,6 +166,18 @@ class GameWindow(arcade.Window):
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
                 board_hexes.append(triangle)
         return board_hexes, hex_centers
+
+    def fill_board(self):
+        stuff_on_board = arcade.SpriteList()
+        spacing = 20 * constants.TOKEN_SCALE
+        for hex in self.game_board.hexes:
+            for i in range(len(hex.tokens)):
+                token = hex.tokens[i]
+                token.center_x = self.hex_to_grid(hex.coordinates)[0]
+                token.center_y = self.hex_to_grid(hex.coordinates)[1] + spacing * i - spacing
+                stuff_on_board.append(token)
+
+        return stuff_on_board
 
     def on_hex(self, x, y):
         for hex in self.game_board.hexes:

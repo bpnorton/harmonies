@@ -6,6 +6,7 @@ import json
 import random
 import terrain_token
 import arcade
+import constants
 import scoring
 from player import Player
 from animal_card import AnimalCard
@@ -34,14 +35,16 @@ class GameLoop:
                            arcade.SpriteList()]
         self.fill_pentagon()
         # Set up empty player token slots
-        self.tokens_taken = []
+        self.tokens_taken = arcade.SpriteList()
         # Initialize deck
         self.deck = []
         self.fill_deck()
         # Initialize card shop
         self.card_shop = []
         self.fill_card_shop()
+        # Turn and game booleans
         # if the game is over or not
+        self.tokens_taken_this_turn = False
         self.game_over = False
 
     # fill tokens list with number of tokens allowed in game
@@ -151,27 +154,18 @@ class GameLoop:
         fill_shop(self, deck)
 
     # player takes tokens from the pile
-    def grab_tokens(self, tokens, fill_pentagon, token_shop):
+    def take_tokens(self, pile):
         """
         Player grabs tokens from the token wheel
         return: Tokens that the player takes
         """
-        # selected tokens list
-        selected_tokens = []
-
-        # call fill pentagon
-        fill_pentagon(self, tokens)
-
-        # ask player to pick token pile
-        user_pick = int(input("Pick one group of tokens from the pentagon (0-4): "))
-        token = token_shop[user_pick]
-
-        # append picked tokens to players hand
-        selected_tokens.append(token)
-
-        fill_pentagon(self, tokens)
-
-        return selected_tokens
+        coords = (855, 980, 1105)
+        for x in coords:
+            token = pile.pop()
+            token.scale = constants.TOKEN_SCALE
+            token.center_x = x
+            token.center_y = 300
+            self.tokens_taken.append(token)
 
     def current_turn(self, players):
         """
