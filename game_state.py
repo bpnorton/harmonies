@@ -118,7 +118,7 @@ class GameLoop:
                 built_animal = Animal(name, "Sprites/Penguin.png", terrain_config)
                 # TODO: penguin card is temporary and example case!
                 # add code to change animals depending on card
-                animal_card = AnimalCard(built_animal, tuple(point_values), "PenguinCard.png")
+                animal_card = AnimalCard(built_animal, tuple(point_values), "Sprites/PenguinCard.png")
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
 

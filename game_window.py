@@ -49,11 +49,21 @@ class GameWindow(arcade.Window):
         self.placed_this_turn = []
 
 
+        self.layout_cards()
+
+    def layout_cards(self):
+        self.card_list = arcade.SpriteList()
+        step = constants.CARD_WIDTH + constants.CARD_SPACING
+        for i, card in enumerate(self.game_loop.card_shop):
+            card.center_x = constants.CARD_SPACING + constants.CARD_WIDTH // 2 + i * step
+            card.center_y = self.height - (constants.CARD_HEIGHT // 2 + constants.CARD_SPACING - 5)
+            self.card_list.append(card)
 
 
     def on_draw(self):
         self.clear()
         self.card_shadows.draw()
+        self.card_list.draw()
         self.board_hexes.draw()
         self.base_sprites.draw()
         for spot in self.game_loop.token_shop:
