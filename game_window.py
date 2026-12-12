@@ -71,15 +71,8 @@ class GameWindow(arcade.Window):
                 hex = self.on_hex(x, y)
                 if len(self.holding) != 0:
                     hex.add_token(self.holding[0])
-                    self.holding.pop()
+                    self.holding.remove(self.holding[0])
                     self.stuff_on_board = self.fill_board()
-
-
-            else:
-                for sprite in self.holding:
-                    self.holding.remove(sprite)
-                    sprite.center_x = x
-                    sprite.center_y = y
             # Click on a card
             # Click on a token pile
             if not self.game_loop.tokens_taken_this_turn:
@@ -169,7 +162,7 @@ class GameWindow(arcade.Window):
 
     def fill_board(self):
         stuff_on_board = arcade.SpriteList()
-        spacing = 20 * constants.TOKEN_SCALE
+        spacing = 25 * constants.TOKEN_SCALE
         for hex in self.game_board.hexes:
             for i in range(len(hex.tokens)):
                 token = hex.tokens[i]
