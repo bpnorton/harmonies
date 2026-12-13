@@ -10,6 +10,7 @@ import game_board
 import game_state
 import math
 import constants
+import scoring
 
 class GameWindow(arcade.Window):
     """
@@ -48,10 +49,27 @@ class GameWindow(arcade.Window):
         self.players = self.game_loop.players
         self.placed_this_turn = []
 
+        # Crop to just the button because most of it is blankspace
+        texture = arcade.load_texture("Sprites/EndTurn.png").crop(658, 676, 169, 65)
+        self.end_turn_button = arcade.Sprite(texture)
+        self.end_turn_button.position = (1300, 100)
+        self.base_sprites.append(self.end_turn_button)
+        self.turn_text = arcade.Text("", 1300, 200, arcade.color.BLACK, 20,
+                                     anchor_x="center")
+        self.show_current_player()
 
-        self.layout_cards()
+        # Drag cards
         self.dragged_card = None
         self.drag_offset = (0, 0)
+
+
+        self.layout_cards()
+
+    def show_current_player(self):
+        player = self.game_loop.current_player
+        self.game_board = player.game_board
+        self.stuff_on_board = self.fill_board()
+        self.update_score()
 
     def layout_cards(self):
         self.card_list = arcade.SpriteList()
@@ -65,42 +83,16 @@ class GameWindow(arcade.Window):
     def on_draw(self):
         self.clear()
         self.card_shadows.draw()
-        self.card_list.draw()
         self.board_hexes.draw()
         self.base_sprites.draw()
         for spot in self.game_loop.token_shop:
             spot.draw()
         self.game_loop.tokens_taken.draw()
         self.stuff_on_board.draw()
+        self.turn_text.draw()
+        self.card_list.draw()
         #self.draw_hexes()
         # self.tokens_taken.draw()
-
-    def on_mouse_release(self, x, y, button, modifiers):
-        if button == arcade.MOUSE_BUTTON_LEFT:
-            if self.dragged_card is not None:
-                self.dragged_card = None
-                return
-            print(x,y)
-            # Click on a hex
-            if len(self.holding) != 0:
-                target = self.on_hex(x, y)
-                token = self.holding[0]
-                if target is not None and target.add_token(token):
-                    self.holding.remove(token)
-                    self.game_loop.tokens_taken.remove(token)
-                    self.stuff_on_board = self.fill_board()
-                return
-            # Click token
-            clicked = arcade.get_sprites_at_point((x, y), self.game_loop.tokens_taken)
-            if clicked:
-                self.holding.append(clicked[-1])
-                return
-            # Click token pile
-            if not self.game_loop.tokens_taken_this_turn:
-                pile = self.on_token_shop(x, y)
-                if pile != -1 and len(self.game_loop.token_shop[pile]) > 0:
-                    self.game_loop.take_tokens(self.game_loop.token_shop[pile])
-
 
     def on_mouse_press(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
@@ -109,6 +101,7 @@ class GameWindow(arcade.Window):
                 card = cards[-1]
                 self.dragged_card = card
                 self.drag_offset = (card.center_x - x, card.center_y - y)
+
                 self.card_list.remove(card)
                 self.card_list.append(card)
 
@@ -119,6 +112,41 @@ class GameWindow(arcade.Window):
         else:
             self.on_mouse_motion(x, y, dx, dy)
 
+    def on_mouse_release(self, x, y, button, modifiers):
+        if button == arcade.MOUSE_BUTTON_LEFT:
+            # This fixes the issue we were having from overlapping items
+            if self.dragged_card is not None:
+                self.dragged_card = None
+                return
+            print(x,y)
+            # End turn
+            if self.end_turn_button.collides_with_point((x, y)):
+                if self.game_loop.end_turn():
+                    self.show_current_player()
+                return
+
+            # Make sure that if you are holding token this attempts to place it
+            if len(self.holding) != 0:
+                target = self.on_hex(x, y)
+                token = self.holding[0]
+                if target is not None and target.add_token(token):
+                    self.holding.remove(token)
+                    self.game_loop.tokens_taken.remove(token)
+                    self.stuff_on_board = self.fill_board()
+                    self.update_score()
+                return
+
+            # Click token to pick up
+            clicked = arcade.get_sprites_at_point((x, y), self.game_loop.tokens_taken)
+            if clicked:
+                self.holding.append(clicked[-1])
+                return
+
+            # Click token pile
+            if not self.game_loop.tokens_taken_this_turn:
+                pile = self.on_token_shop(x, y)
+                if pile != -1 and len(self.game_loop.token_shop[pile]) > 0:
+                    self.game_loop.take_tokens(self.game_loop.token_shop[pile])
 
     def on_mouse_motion(self, x, y, dx, dy):
         for sprite in self.holding:
@@ -134,7 +162,7 @@ class GameWindow(arcade.Window):
         card_height = 220
         radius = 15
         spacing = 20
-        # Create the shapes
+        # Shapes
         y = self.height - (card_height//2 + spacing - 5)
         for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2, card_width + spacing):
             # Rectangles
@@ -219,8 +247,12 @@ class GameWindow(arcade.Window):
                 return i
         return -1
 
-# Main
+    def update_score(self):
+        player = self.game_loop.current_player
+        player.score = scoring.score_game(player)
+        self.turn_text.text = f"{player.name}'s turn: {player.score} points"
+
 if __name__ == "__main__":
     game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE,
-                      game_state.GameLoop(["Charlie","Ben", "Tristan"]))
+                      game_state.GameLoop(["Charlie", "Ben", "Tristan"]))
     arcade.run()

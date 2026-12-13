@@ -1,6 +1,8 @@
 import arcade
 from arcade import gui
 import constants
+import game_state
+from game_window import GameWindow
 
 class StartWindow(arcade.Window):
     """
@@ -15,6 +17,7 @@ class StartWindow(arcade.Window):
         # Initialize GUI manager
         self.manager = gui.UIManager()
         self.manager.enable()
+        self.player_names = []
         self.setup()
 
     def setup(self):
@@ -43,11 +46,20 @@ class StartWindow(arcade.Window):
                                      width=constants.START_WIDTH, align="left"))
 
         # Initialize button
+        # NOTE: changed this a little bit, but revert if you'd like
         button_width = 200
-        self.manager.add(gui.UIFlatButton(x = center_x - button_width/2, y = 60, width = button_width, height = 40))
-        self.manager.add(gui.UILabel(x = 0, y = 62, text = "Submit", text_color = (236,226,246,100),
-                                     font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 20,
-                                     width = constants.START_WIDTH, align = "center"))
+        button = gui.UIFlatButton(x = center_x - button_width/2, y = 60, width = button_width, height=40, 
+                                  text = "Submit", text_color= (236, 226, 246, 100),
+                                  font_name = ("Big Caslon", "Academy Engraved LET", "Arial"), font_size = 20)
+        self.manager.add(button)
+
+        @button.event("on_click")
+        def on_submit(event):
+            names = [box.text.strip() for box in boxes if box.text.strip()]
+            if names:
+                self.player_names = names
+                self.manager.disable()
+                self.close()
 
         # Initialize animals
         self.all_sprites = arcade.SpriteList()
@@ -76,7 +88,16 @@ class StartWindow(arcade.Window):
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
             pass
-# Main
-if __name__ == "__main__":
+def main():
     start = StartWindow(constants.START_WIDTH, constants.START_HEIGHT, constants.WINDOW_TITLE)
     arcade.run()
+    if not start.player_names:  # didn't submit
+        return
+    GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE,
+               game_state.GameLoop(start.player_names))
+    arcade.run()
+
+
+# Main
+if __name__ == "__main__":
+    main()

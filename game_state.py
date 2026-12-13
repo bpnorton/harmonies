@@ -25,7 +25,8 @@ class GameLoop:
             self.players.append(Player(string))
         random.shuffle(self.players)
         # current turn value
-        self.current_player = players[0] # player 1 starts the game
+        self.turn_index = 0
+        self.current_player = self.players[0]  # player 1 starts the game
         # Initialize bag of tokens
         self.token_bag = []
         self.fill_bag()
@@ -85,7 +86,7 @@ class GameLoop:
         coords = ((822, 633), (983, 751), (1148, 633), (1093, 440), (877, 440))
         for i in range(len(self.token_shop)):
             spot = self.token_shop[i]
-            while len(spot) < 3:
+            while len(spot) < 3 and len(self.token_bag) >= 3:
                 token1 = self.token_bag.pop()
                 token2 = self.token_bag.pop()
                 token3 = self.token_bag.pop()
@@ -166,6 +167,19 @@ class GameLoop:
             token.center_x = x
             token.center_y = 300
             self.tokens_taken.append(token)
+        self.tokens_taken_this_turn = True
+
+    def end_turn(self):
+        """
+        Passes turn to the next player.
+        """
+        if not self.tokens_taken_this_turn or len(self.tokens_taken) > 0:
+            return False
+        self.turn_index = (self.turn_index + 1) % len(self.players)
+        self.current_player = self.players[self.turn_index]
+        self.tokens_taken_this_turn = False
+        self.fill_pentagon()
+        return True
 
     def current_turn(self, players):
         """

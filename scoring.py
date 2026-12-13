@@ -26,45 +26,56 @@ def score_game(player: Player):
     return total_score
 
 
+def stack(target_hex):
+    return [token.type.value for token in target_hex.tokens]
+
+
+def neighbors_of(target_hex):
+    return [neighbor for neighbor in target_hex.neighbors if neighbor is not None]
+
+
+def distances_from(start, value):
+    distances = {start: 0}
+    queue = [start]
+    for current in queue:
+        for neighbor in neighbors_of(current):
+            if stack(neighbor) == [value] and neighbor not in distances:
+                distances[neighbor] = distances[current] + 1
+                queue.append(neighbor)
+    return distances
+
+
 def score_basic_tokens(game_board: GameBoard):
     """
-    Score all of the individual hexes on the board based on the ruleset.
+    Score all of the 'tree' and 'mountain' configurations on the board.
     """
+    trees = {(4,): 1, (3, 4): 3, (3, 3, 4): 7}
+    mountains = {(2,): 1, (2, 2): 3, (2, 2, 2): 7}
     score = 0
     for target_hex in game_board.hexes:
-        tokens = [token.type.value for token in target_hex.tokens]
-
-        # basic token scores for 1 target_hex configurations
-        if tokens in ([4], [2]):
-            score += 1
-        if tokens in ([3, 4], [2, 2]):
-            score += 3
-        if tokens in ([3, 3, 4], [2, 2, 2]):
-            score += 7
+        tokens = tuple(stack(target_hex))
+        score += trees.get(tokens, 0)
+        # Mountains only score if they're next to another mountain ? this is made clear in the rulebook
+        # but from the score 'card' it is not clear at all honestly
+        if any(tuple(stack(n)) in mountains for n in neighbors_of(target_hex)):
+            score += mountains.get(tokens, 0)
     return score
+
 
 def score_grass(game_board: GameBoard):
     """
     Score all of the 'grass' configurations on the board.
     """
     score = 0
-    scored_grass_coordinates = []
+    seen = set()
     for target_hex in game_board.hexes:
-        tokens = [token.type.value for token in target_hex.tokens]
-        if tokens == [1] and target_hex.coordinates not in scored_grass_coordinates:
-            grass_tokens = [target_hex]
-            scored_grass_coordinates.append(target_hex.coordinates)
-
-            while grass_tokens:
-                grass_token = grass_tokens.pop()
-
-                for neighbor in grass_token.neighbors:
-                    if ([token.type.value for token in neighbor.tokens] == [1]
-                        and neighbor.coordinates not in scored_grass_coordinates):
-                        grass_tokens.append(neighbor)
-                        scored_grass_coordinates.append(neighbor.coordinates)
-            score += 5
+        if stack(target_hex) == [1] and target_hex not in seen:
+            group = distances_from(target_hex, 1)
+            seen.update(group)
+            if len(group) >= 2:
+                score += 5
     return score
+
 
 def score_houses(game_board: GameBoard):
     """
@@ -72,60 +83,26 @@ def score_houses(game_board: GameBoard):
     """
     score = 0
     for target_hex in game_board.hexes:
-        tokens = [token.type.value for token in target_hex.tokens]
-
-        # score for 'houses'
-        if tokens in ([2, 5], [5, 5], [3, 5]):
-            neighbor_types = []
-            for neighbor in target_hex.neighbors:
-                if neighbor.tokens.type.value not in neighbor_types:
-                    neighbor_types.append(neighbor.tokens.type.value)
-            if len(neighbor_types) >= 3:
+        if stack(target_hex) in ([2, 5], [3, 5], [5, 5]):
+            colors = {stack(n)[-1] for n in neighbors_of(target_hex) if n.tokens}
+            if len(colors) >= 3:
                 score += 5
     return score
+
 
 def score_river(game_board: GameBoard):
     """
     Score the longest river on the board.
     """
-    river_scores = {
-        2: 2,
-        3: 5,
-        4: 8,
-        5: 11,
-        6: 15
-    }
-    longest_river = 0
-    scored_water_coordinates = []
+    river_scores = {2: 2, 3: 5, 4: 8, 5: 11, 6: 15}
+    longest = 0
     for target_hex in game_board.hexes:
-        tokens = [token.type.value for token in target_hex.tokens]
+        if stack(target_hex) == [0]:
+            longest = max(longest, max(distances_from(target_hex, 0).values()) + 1)
+    if longest > 6:
+        return 15 + (longest - 6) * 4
+    return river_scores.get(longest, 0)
 
-        if tokens == [0] and target_hex.coordinates not in scored_water_coordinates:
-            water_coordinates = [target_hex.coordinates]
-            water_tokens = [target_hex]
-            scored_water_coordinates.append(target_hex.coordinates)
-
-            while water_tokens:
-                water_token = water_tokens.pop()
-
-                for neighbor in water_token.neighbors:
-                    neighbor_tokens = [token.type.value for token in neighbor.tokens]
-
-                    if (neighbor_tokens == [0]
-                            and neighbor.coordinates not in scored_water_coordinates):
-                        water_tokens.append(neighbor)
-                        water_coordinates.append(neighbor.coordinates)
-                        scored_water_coordinates.append(neighbor.coordinates)
-
-            for coords1 in water_coordinates:
-                for coords2 in water_coordinates:
-                    distance_apart = abs(coords1[0] - coords2[0]) + abs(coords1[1] - coords2[1])
-                    longest_river = max(longest_river, distance_apart)
-
-    if longest_river >= 7:
-        return 15 + ((longest_river- 6) * 4)
-
-    return river_scores.get(longest_river, 0)
 
 def score_incomplete_cards(player: Player):
     """
@@ -133,11 +110,11 @@ def score_incomplete_cards(player: Player):
     """
     score = 0
     for card in player.uncompleted_cards:
-        total_cubes = len(card.point_values)
-        remaining_cubes = len(card.animal_cubes)
-        add_score = card.point_values[total_cubes - remaining_cubes]
-        score += add_score
+        placed = len(card.point_values) - len(card.animal_cubes)
+        if placed > 0:
+            score += card.point_values[placed - 1]
     return score
+
 
 def score_complete_cards(player: Player):
     """
