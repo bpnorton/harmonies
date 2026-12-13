@@ -50,6 +50,8 @@ class GameWindow(arcade.Window):
 
 
         self.layout_cards()
+        self.dragged_card = None
+        self.drag_offset = (0, 0)
 
     def layout_cards(self):
         self.card_list = arcade.SpriteList()
@@ -75,26 +77,47 @@ class GameWindow(arcade.Window):
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
+            if self.dragged_card is not None:
+                self.dragged_card = None
+                return
             print(x,y)
             # Click on a hex
-            if self.on_hex(x, y) is not None:
-                hex = self.on_hex(x, y)
-                if len(self.holding) != 0:
-                    hex.add_token(self.holding[0])
-                    self.holding.remove(self.holding[0])
+            if len(self.holding) != 0:
+                target = self.on_hex(x, y)
+                token = self.holding[0]
+                if target is not None and target.add_token(token):
+                    self.holding.remove(token)
+                    self.game_loop.tokens_taken.remove(token)
                     self.stuff_on_board = self.fill_board()
-            # Click on a card
-            # Click on a token pile
+                return
+            # Click token
+            clicked = arcade.get_sprites_at_point((x, y), self.game_loop.tokens_taken)
+            if clicked:
+                self.holding.append(clicked[-1])
+                return
+            # Click token pile
             if not self.game_loop.tokens_taken_this_turn:
-                if self.on_token_shop(x, y) != -1:
-                    chosen_pile = self.game_loop.token_shop[self.on_token_shop(x, y)]
-                    self.game_loop.take_tokens(chosen_pile)
-            # Click on a token
-            for token in self.game_loop.tokens_taken:
-                if token.collides_with_point((x, y)):
-                    self.holding.append(token)
+                pile = self.on_token_shop(x, y)
+                if pile != -1 and len(self.game_loop.token_shop[pile]) > 0:
+                    self.game_loop.take_tokens(self.game_loop.token_shop[pile])
 
 
+    def on_mouse_press(self, x, y, button, modifiers):
+        if button == arcade.MOUSE_BUTTON_LEFT:
+            cards = arcade.get_sprites_at_point((x, y), self.card_list)
+            if cards:
+                card = cards[-1]
+                self.dragged_card = card
+                self.drag_offset = (card.center_x - x, card.center_y - y)
+                self.card_list.remove(card)
+                self.card_list.append(card)
+
+    def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
+        if self.dragged_card is not None:
+            self.dragged_card.center_x = x + self.drag_offset[0]
+            self.dragged_card.center_y = y + self.drag_offset[1]
+        else:
+            self.on_mouse_motion(x, y, dx, dy)
 
 
     def on_mouse_motion(self, x, y, dx, dy):
