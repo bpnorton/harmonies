@@ -48,6 +48,8 @@ class GameWindow(arcade.Window):
     # Game loop stuff
         self.players = self.game_loop.players
         self.placed_this_turn = []
+        self.prev_x = 0
+        self.prev_y = 0
 
         # Crop to just the button because most of it is blankspace
         texture = arcade.load_texture("Sprites/EndTurn.png").crop(658, 676, 169, 65)
@@ -133,11 +135,17 @@ class GameWindow(arcade.Window):
                     self.game_loop.tokens_taken.remove(token)
                     self.stuff_on_board = self.fill_board()
                     self.update_score()
+                else:
+                    self.holding.remove(token)
+                    token.center_x = self.prev_x
+                    token.center_y = self.prev_y
                 return
 
             # Click token to pick up
             clicked = arcade.get_sprites_at_point((x, y), self.game_loop.tokens_taken)
             if clicked:
+                self.prev_x = clicked[-1].center_x
+                self.prev_y = clicked[-1].center_y
                 self.holding.append(clicked[-1])
                 return
 
