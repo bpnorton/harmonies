@@ -28,6 +28,7 @@ class GameWindow(arcade.Window):
 
         # Initialize static elements
         self.card_shadows = self.card_shadows()
+        self.token_shadow = self.token_shadow()
         # self.players = player_list
         self.game_board = game_board.GameBoard()
         self.board_hexes, self.hex_centers = self.board_hexes()
@@ -85,6 +86,7 @@ class GameWindow(arcade.Window):
     def on_draw(self):
         self.clear()
         self.card_shadows.draw()
+        self.token_shadow.draw()
         self.board_hexes.draw()
         self.base_sprites.draw()
         for spot in self.game_loop.token_shop:
@@ -123,6 +125,7 @@ class GameWindow(arcade.Window):
             # End turn
             if self.end_turn_button.collides_with_point((x, y)):
                 if self.game_loop.end_turn():
+                    self.placed_this_turn = []
                     self.show_current_player()
                 return
 
@@ -159,43 +162,6 @@ class GameWindow(arcade.Window):
         for sprite in self.holding:
             sprite.center_x = x
             sprite.center_y = y
-
-
-    def card_shadows(self):
-        card_shadows = arcade.shape_list.ShapeElementList()
-        # To change card shadow dimensions, spacing, color, change these values
-        color = (195, 180, 165, 255)
-        card_width = 160
-        card_height = 220
-        radius = 15
-        spacing = 20
-        # Shapes
-        y = self.height - (card_height//2 + spacing - 5)
-        for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2, card_width + spacing):
-            # Rectangles
-            wide_rect = arcade.shape_list.create_rectangle_filled(
-                x, y, card_width, card_height - 2*radius, color)
-            card_shadows.append(wide_rect)
-            tall_rect = arcade.shape_list.create_rectangle_filled(
-                x, y, card_width - 2*radius, card_height, color)
-            card_shadows.append(tall_rect)
-            # Corners
-            upper_left = arcade.shape_list.create_ellipse_filled(
-                x - card_width//2 + radius, y + card_height//2 - radius, 2*radius, 2*radius, color)
-            card_shadows.append(upper_left)
-            upper_right = arcade.shape_list.create_ellipse_filled(
-                x + card_width//2 - radius, y + card_height//2 - radius, 2*radius, 2*radius, color)
-            card_shadows.append(upper_right)
-            lower_left = arcade.shape_list.create_ellipse_filled(
-                x - card_width//2 + radius, y - card_height//2 + radius, 2*radius, 2*radius, color)
-            card_shadows.append(lower_left)
-            lower_right = arcade.shape_list.create_ellipse_filled(
-                x + card_width//2 - radius, y - card_height//2 + radius, 2*radius, 2*radius, color)
-            card_shadows.append(lower_right)
-        return card_shadows
-
-    def token_shadow(self):
-        token_shadow = arcade.shape_list.ShapeElementList()
 
 
     def hex_to_grid(self, coordinates):
@@ -259,6 +225,70 @@ class GameWindow(arcade.Window):
         player = self.game_loop.current_player
         player.score = scoring.score_game(player)
         self.turn_text.text = f"{player.name}'s turn: {player.score} points"
+
+    def card_shadows(self):
+        card_shadows = arcade.shape_list.ShapeElementList()
+        # To change card shadow dimensions, spacing, color, change these values
+        color = constants.SHADOW_COLOR
+        card_width = 160
+        card_height = 220
+        radius = 15
+        spacing = 20
+        # Shapes
+        y = self.height - (card_height//2 + spacing - 5)
+        for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2, card_width + spacing):
+            # Rectangles
+            wide_rect = arcade.shape_list.create_rectangle_filled(
+                x, y, card_width, card_height - 2*radius, color)
+            card_shadows.append(wide_rect)
+            tall_rect = arcade.shape_list.create_rectangle_filled(
+                x, y, card_width - 2*radius, card_height, color)
+            card_shadows.append(tall_rect)
+            # Corners
+            upper_left = arcade.shape_list.create_ellipse_filled(
+                x - card_width//2 + radius, y + card_height//2 - radius, 2*radius, 2*radius, color)
+            card_shadows.append(upper_left)
+            upper_right = arcade.shape_list.create_ellipse_filled(
+                x + card_width//2 - radius, y + card_height//2 - radius, 2*radius, 2*radius, color)
+            card_shadows.append(upper_right)
+            lower_left = arcade.shape_list.create_ellipse_filled(
+                x - card_width//2 + radius, y - card_height//2 + radius, 2*radius, 2*radius, color)
+            card_shadows.append(lower_left)
+            lower_right = arcade.shape_list.create_ellipse_filled(
+                x + card_width//2 - radius, y - card_height//2 + radius, 2*radius, 2*radius, color)
+            card_shadows.append(lower_right)
+        return card_shadows
+
+    def token_shadow(self):
+        token_shadow = arcade.shape_list.ShapeElementList()
+        color = constants.SHADOW_COLOR
+        width = 400
+        height = 100
+        radius = 15
+        x = 980
+        y = 300
+        # Rectangles
+        wide_rect = arcade.shape_list.create_rectangle_filled(
+            x, y, width, height - 2 * radius, color)
+        token_shadow.append(wide_rect)
+        tall_rect = arcade.shape_list.create_rectangle_filled(
+            x, y, width - 2 * radius, height, color)
+        token_shadow.append(tall_rect)
+        # Corners
+        upper_left = arcade.shape_list.create_ellipse_filled(
+            x - width // 2 + radius, y + height // 2 - radius, 2 * radius, 2 * radius, color)
+        token_shadow.append(upper_left)
+        upper_right = arcade.shape_list.create_ellipse_filled(
+            x + width // 2 - radius, y + height // 2 - radius, 2 * radius, 2 * radius, color)
+        token_shadow.append(upper_right)
+        lower_left = arcade.shape_list.create_ellipse_filled(
+            x - width // 2 + radius, y - height // 2 + radius, 2 * radius, 2 * radius, color)
+        token_shadow.append(lower_left)
+        lower_right = arcade.shape_list.create_ellipse_filled(
+            x + width // 2 - radius, y - height // 2 + radius, 2 * radius, 2 * radius, color)
+        token_shadow.append(lower_right)
+
+        return token_shadow
 
 if __name__ == "__main__":
     game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE,
