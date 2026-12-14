@@ -91,8 +91,7 @@ class GameWindow(arcade.Window):
         self.stuff_on_board.draw()
         self.turn_text.draw()
         self.card_list.draw()
-        #self.draw_hexes()
-        # self.tokens_taken.draw()
+        self.holding.draw()
 
     def on_mouse_press(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
@@ -230,6 +229,7 @@ class GameWindow(arcade.Window):
                 token.center_x = self.hex_to_grid(hex.coordinates)[0]
                 token.center_y = self.hex_to_grid(hex.coordinates)[1] + spacing * i - spacing
                 stuff_on_board.append(token)
+            # TODO: Animal
 
         return stuff_on_board
 
