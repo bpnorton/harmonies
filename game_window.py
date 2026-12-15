@@ -91,13 +91,13 @@ class GameWindow(arcade.Window):
                 cube.scale = 32 / cube.texture.height
                 cube.position = (card.right - 10, card.top - 15 - 34 * j)
                 self.card_cubes.append(cube)
-
+        # TODO: Fix alignment and scale
         for i, card in enumerate(self.game_loop.card_shop):
             if card is not None:
                 self.size_card(card, constants.SHOP_CARD_SCALE)
                 # I think this all ends up lining up? I am not sure how it scales
                 # to different resolution monitors but works on mine
-                card.position = (1260 + 120 * (i % 2), 800 - 155 * (i // 2))
+                card.position = (1380, 800 - 188 * constants.SHOP_CARD_SCALE * i)
                 self.card_list.append(card)
 
     def size_card(self, card, factor):
@@ -266,12 +266,12 @@ class GameWindow(arcade.Window):
         card_shadows = arcade.shape_list.ShapeElementList()
         # To change card shadow dimensions, spacing, color, change these values
         color = constants.SHADOW_COLOR
-        card_width = 160
+        card_width = 147
         card_height = 220
         radius = 15
-        spacing = 20
+        spacing = 33
         # Shapes
-        y = self.height - (card_height//2 + spacing - 5)
+        y = self.height - (card_height//2 + spacing - 20)
         for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2, card_width + spacing):
             # Rectangles
             wide_rect = arcade.shape_list.create_rectangle_filled(
