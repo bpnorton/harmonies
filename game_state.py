@@ -6,7 +6,6 @@ import json
 import random
 import terrain_token
 import arcade
-import constants
 import scoring
 from player import Player
 from animal_card import AnimalCard
@@ -25,8 +24,7 @@ class GameLoop:
             self.players.append(Player(string))
         random.shuffle(self.players)
         # current turn value
-        self.turn_index = 0
-        self.current_player = self.players[0]  # player 1 starts the game
+        self.current_player = players[0] # player 1 starts the game
         # Initialize bag of tokens
         self.token_bag = []
         self.fill_bag()
@@ -36,20 +34,14 @@ class GameLoop:
                            arcade.SpriteList()]
         self.fill_pentagon()
         # Set up empty player token slots
-        self.tokens_taken = arcade.SpriteList()
+        self.tokens_taken = []
         # Initialize deck
         self.deck = []
-        # TODO: return this to fill_deck after testing, this is ONLY for testing with the penguin card!!
-        # self.fill_deck()
         self.fill_deck()
         # Initialize card shop
         self.card_shop = []
         self.fill_card_shop()
-        # Turn and game booleans
         # if the game is over or not
-        self.tokens_taken_this_turn = False
-        self.card_taken_this_turn = False
-
         self.game_over = False
 
     # fill tokens list with number of tokens allowed in game
@@ -90,7 +82,7 @@ class GameLoop:
         coords = ((822, 633), (983, 751), (1148, 633), (1093, 440), (877, 440))
         for i in range(len(self.token_shop)):
             spot = self.token_shop[i]
-            while len(spot) < 3 and len(self.token_bag) >= 3:
+            while len(spot) < 3:
                 token1 = self.token_bag.pop()
                 token2 = self.token_bag.pop()
                 token3 = self.token_bag.pop()
@@ -108,7 +100,7 @@ class GameLoop:
         """
         Load all of the animal cards into the game.
         """
-        with open("animal_subset.json", "r", encoding="utf-8") as f:
+        with open("animal.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
             for animal in data["animals"]:
@@ -116,83 +108,70 @@ class GameLoop:
                 name = animal["name"]
                 pattern = animal["pattern"]
                 required_tokens = animal["required_tokens"]
-                sprite_img = animal["sprite_img"]
-                card_img = animal["card_img"]
+                # sprite_img = animal["sprite_img"]
+                # replace BearCard.png with card_img when we have them ready
+                #card_img = animal["card_img"]
                 terrain_config = TerrainConfiguration(pattern, required_tokens)
-                built_animal = Animal(name, sprite_img, terrain_config)
+                built_animal = Animal(name, "Sprites/Penguin.png", terrain_config)
                 # TODO: penguin card is temporary and example case!
                 # add code to change animals depending on card
-                animal_card = AnimalCard(built_animal, tuple(point_values), card_img)
+                animal_card = AnimalCard(built_animal, tuple(point_values), "PenguinCard.png")
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
-
-    # TODO: This is only a testing function!!! Delete when we are done with it.
-    def fill_deck_penguins(self):
-        terrain_config = TerrainConfiguration("HAT", [[2], [0], [0]])
-        built_animal = Animal("Penguin", "Sprites/Penguin.png", terrain_config)
-        for i in range(20):
-            animal_card = AnimalCard(built_animal, (4, 10, 16), "Sprites/PenguinCard.png")
-            self.deck.append(animal_card)
 
     def fill_card_shop(self):
         """
         load cards from the deck into the pool of 5 on display
         """
         while len(self.card_shop) < 5:
-            self.card_shop.append(None)
-        for i, card in enumerate(self.card_shop):
-            if card is None and self.deck:
-                self.card_shop[i] = self.deck.pop()
+            self.card_shop.append(self.deck.pop())
 
     """
     FUNCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
     """
     
-    def take_card(self, index):
+    # player takes a card from the deck
+    def take_card(self, deck, fill_card_shop, card_shop):
         """
         Player takes a card from the deck
-        return: Whether card was taken
+        return: The card that the player adds to their deck
         """
-        card = self.card_shop[index]
-        hand = self.current_player.uncompleted_cards
-        if card is None or self.card_taken_this_turn or len(hand) >= constants.MAX_CARDS:
-            return False
-        hand.append(card)
+        # call fill shop
+        fill_card_shop(self, deck)
+
+        # ask player to pick a card
+        user_pick = int(input("Pick a card from the shop (0-4): "))
+        card = card_shop[user_pick]
+
+        # append picked card to players hand
+        self.current_player.uncompleted_cards.append(card)
+
         # refill shop
-        self.card_shop[index] = None
-        self.card_taken_this_turn = True  
-        return True
-    
+        fill_card_shop(self, deck)
 
     # player takes tokens from the pile
-    def take_tokens(self, pile):
+    def grab_tokens(self, tokens, fill_pentagon, token_shop):
         """
         Player grabs tokens from the token wheel
         return: Tokens that the player takes
         """
-        coords = (855, 980, 1105)
-        for x in coords:
-            token = pile.pop()
-            token.scale = constants.TOKEN_SCALE
-            token.center_x = x
-            token.center_y = 300
-            self.tokens_taken.append(token)
-        self.tokens_taken_this_turn = True
+        # selected tokens list
+        selected_tokens = []
 
-    def end_turn(self):
-        """
-        Passes turn to the next player.
-        """
-        if not self.tokens_taken_this_turn or len(self.tokens_taken) > 0:
-            return False
-        self.turn_index = (self.turn_index + 1) % len(self.players)
-        self.current_player = self.players[self.turn_index]
-        self.tokens_taken_this_turn = False
-        self.card_taken_this_turn = False
-        self.fill_pentagon() 
-        self.fill_card_shop()
-        return True
+        # call fill pentagon
+        fill_pentagon(self, tokens)
+
+        # ask player to pick token pile
+        user_pick = int(input("Pick one group of tokens from the pentagon (0-4): "))
+        token = token_shop[user_pick]
+
+        # append picked tokens to players hand
+        selected_tokens.append(token)
+
+        fill_pentagon(self, tokens)
+
+        return selected_tokens
 
     def current_turn(self, players):
         """
@@ -208,6 +187,17 @@ class GameLoop:
             current_player.record_score(self.current_player.score_lst)
 
             turn_num += 1
+
+        # ask if player picked up card this turn
+        # did they place tokens?
+        # basically check player has done all the things
+        # add in conditionals for when tokens can be placed
+            # is there already a token in the spot? etc
+            # player can currently select multiple token piles
+        # turns should not end until player has satisfied:
+            # taken from pentagon
+            # tokens taken list is empty
+        # both of these must be true
 
     def score_points(self):
         """
