@@ -62,7 +62,7 @@
             "required_tokens": [[4], [2, 2], [2, 2]],
             "sprite_img": "Sprites/Bear.png",
             "card_img": "Sprites/BearCard.png",
-            "point_values": []
+            "point_values": [5, 11]
         },
         {
             "name": "Penguin",

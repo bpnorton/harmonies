@@ -55,10 +55,10 @@ class GameWindow(arcade.Window):
         # Crop to just the button because most of it is blankspace
         texture = arcade.load_texture("Sprites/EndTurn.png").crop(658, 676, 169, 65)
         self.end_turn_button = arcade.Sprite(texture)
-        self.end_turn_button.position = (1300, 100)
+        self.end_turn_button.position = (900, 180)
         self.base_sprites.append(self.end_turn_button)
-        self.turn_text = arcade.Text("", 1300, 200, arcade.color.BLACK, 20,
-                                     anchor_x="center")
+        self.turn_text = arcade.Text("", 980, 50, arcade.color.BLACK,
+                                     font_name="Big Caslon", font_size=20, anchor_x="center")
         self.show_current_player()
 
         # Drag cards
@@ -70,6 +70,7 @@ class GameWindow(arcade.Window):
         player = self.game_loop.current_player
         self.game_board = player.game_board
         self.stuff_on_board = self.fill_board()
+        self.layout_cards()
         self.update_score()
 
     def layout_cards(self):
@@ -88,7 +89,7 @@ class GameWindow(arcade.Window):
             gap = card.width / (len(card.animal_cubes) + 1)
             for j, cube in enumerate(card.animal_cubes):
                 cube.scale = 32 / cube.texture.height
-                cube.position = (card.left + 18, card.top - 25 - 34 * j)
+                cube.position = (card.right - 10, card.top - 15 - 34 * j)
                 self.card_cubes.append(cube)
 
         for i, card in enumerate(self.game_loop.card_shop):
@@ -260,7 +261,7 @@ class GameWindow(arcade.Window):
     def update_score(self):
         player = self.game_loop.current_player
         player.score = scoring.score_game(player)
-        self.turn_text.text = f"{player.name}'s turn: {player.score} points"
+        self.turn_text.text = f"{player.name}'s turn. Score: {player.score} points"
 
     def card_shadows(self):
         card_shadows = arcade.shape_list.ShapeElementList()
