@@ -1,0 +1,84 @@
+{
+    "animals": [
+        {
+            "name": "Macaw",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[3, 4], [0], [0]],
+            "sprite_img": "Sprites/Macaw.png",
+            "card_img": "Sprites/MacawCard.png",
+            "point_values": [4, 9, 14]
+        },
+        {
+            "name": "Hedgehog",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[5, 5], [3, 4], [3, 4]],
+            "sprite_img": "Sprites/Hedgehog.png",
+            "card_img": "Sprites/PenguinCard.png",
+            "point_values": [5, 12]
+        },
+        {
+            "name": "Alligator",
+            "pattern": "LINE3",
+            "required_tokens": [[0], [0], [3, 3, 4]],
+            "sprite_img": "Sprites/Alligator.png",
+            "card_img": "Sprites/AlligatorCard.png",
+            "point_values": [4, 9, 15]
+        },
+        {
+            "name": "Flamingo",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[0], [1], [1]],
+            "sprite_img": "Sprites/Flamingo.png",
+            "card_img": "Sprites/PenguinCard.png",
+            "point_values": [4, 10, 16]
+        },
+        {
+            "name": "Peacock",
+            "pattern": "HAT",
+            "required_tokens": [[5, 5], [0], [0]],
+            "sprite_img": "Sprites/Peacock.png",
+            "card_img": "Sprites/PenguinCard.png",
+            "point_values": [5, 10, 17]
+        },
+        {
+            "name": "Squirrel",
+            "pattern": "LINE2",
+            "required_tokens": [[5, 5], [3, 3, 4]],
+            "sprite_img": "Sprites/Squirrel.png",
+            "card_img": "Sprites/SquirrelCard.png",
+            "point_values": [4, 9, 15]
+        },
+        {
+            "name": "Bumblebee",
+            "pattern": "DIAMOND",
+            "required_tokens": [[3, 4], [1], [1], [1]],
+            "sprite_img": "Sprites/Bumblebee.png",
+            "card_img": "Sprites/BumblebeeCard.png",
+            "point_values": [8, 18]
+        },
+        {
+            "name": "Bear",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[4], [2, 2], [2, 2]],
+            "sprite_img": "Sprites/Bear.png",
+            "card_img": "Sprites/BearCard.png",
+            "point_values": []
+        },
+        {
+            "name": "Penguin",
+            "pattern": "HAT",
+            "required_tokens": [[2], [0], [0]],
+            "sprite_img": "Sprites/Penguin.png",
+            "card_img": "Sprites/PenguinCard.png",
+            "point_values": [4, 10, 16]
+        },
+        {
+            "name": "Raccoon",
+            "pattern": "DIAMOND",
+            "required_tokens": [[1], [0], [0], [0]],
+            "sprite_img": "Sprites/Raccoon.png",
+            "card_img": "Sprites/RaccoonCard.png",
+            "point_values": [6, 12]
+        }
+    ]
+}

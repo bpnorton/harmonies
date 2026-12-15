@@ -1,6 +1,22 @@
 {
     "animals": [
         {
+            "name": "Macaw",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[3, 4], [0], [0]],
+            "sprite_img": "Sprites/Macaw.png",
+            "card_img": "Sprites/MacawCard.png",
+            "point_values": [4, 9, 14]
+        },
+        {
+            "name": "Hedgehog",
+            "pattern": "TRIANGLE",
+            "required_tokens": [[5, 5], [3, 4], [3, 4]],
+            "sprite_img": "Sprites/Hedgehog.png",
+            "card_img": "NA",
+            "point_values": [5, 12]
+        },
+        {
             "name": "Alligator",
             "pattern": "LINE3",
             "required_tokens": [[0], [0], [3, 3, 4]],

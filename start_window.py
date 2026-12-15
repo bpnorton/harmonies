@@ -64,7 +64,7 @@ class StartWindow(arcade.Window):
         # Initialize animals
         self.all_sprites = arcade.SpriteList()
 
-        self.bear = arcade.Sprite("Sprites/GrizzlyBear.png", constants.START_ANIMAL_SCALE)
+        self.bear = arcade.Sprite("Sprites/Bear.png", constants.START_ANIMAL_SCALE)
         self.bear.bottom = 10
         self.bear.left = self.width - 150
         self.all_sprites.append(self.bear)
