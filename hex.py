@@ -19,6 +19,8 @@ class Hex:
         :param token: The player is trying to place a token on the hex
         :return: Whether the token placement was successful
         """
+        if self.animal_cube is not None:
+            return False
         if not self.tokens:
             below = -1
         else:
@@ -38,13 +40,21 @@ class Hex:
             return self.tokens.pop(-1)
         return None
 
+    def can_add_animal(self, animal_cube):
+        """
+        Validate terrain configuration test upon placement of a cube
+        """
+        return (self.animal_cube is None
+                and animal_cube.animal.terrain_config.validate(self))
+
     def add_animal(self, animal_cube):
         """
         :param animal_cube: The animal cube placed
         :return: Whether the placement is successful
         """
-        if animal_cube.animal.terrain_config.validate(self):
+        if self.can_add_animal(animal_cube):
             self.animal_cube = animal_cube
+            animal_cube.hex = self
             return True
         return False
 

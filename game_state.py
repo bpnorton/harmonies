@@ -39,13 +39,17 @@ class GameLoop:
         self.tokens_taken = arcade.SpriteList()
         # Initialize deck
         self.deck = []
-        self.fill_deck()
+        # TODO: return this to fill_deck after testing, this is ONLY for testing with the penguin card!!
+        # self.fill_deck()
+        self.fill_deck_penguins()
         # Initialize card shop
         self.card_shop = []
         self.fill_card_shop()
         # Turn and game booleans
         # if the game is over or not
         self.tokens_taken_this_turn = False
+        self.card_taken_this_turn = False
+
         self.game_over = False
 
     # fill tokens list with number of tokens allowed in game
@@ -123,36 +127,44 @@ class GameLoop:
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
 
+    # TODO: This is only a testing function!!! Delete when we are done with it.
+    def fill_deck_penguins(self):
+        terrain_config = TerrainConfiguration("HAT", [[2], [0], [0]])
+        built_animal = Animal("Penguin", "Sprites/Penguin.png", terrain_config)
+        for i in range(20):
+            animal_card = AnimalCard(built_animal, (4, 10, 16), "Sprites/PenguinCard.png")
+            self.deck.append(animal_card)
+
     def fill_card_shop(self):
         """
         load cards from the deck into the pool of 5 on display
         """
         while len(self.card_shop) < 5:
-            self.card_shop.append(self.deck.pop())
+            self.card_shop.append(None)
+        for i, card in enumerate(self.card_shop):
+            if card is None and self.deck:
+                self.card_shop[i] = self.deck.pop()
 
     """
     FUNCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
     """
     
-    # player takes a card from the deck
-    def take_card(self, deck, fill_shop, deck_shop):
+    def take_card(self, index):
         """
         Player takes a card from the deck
-        return: The card that the player adds to their deck
+        return: Whether card was taken
         """
-        # call fill shop
-        fill_shop(self, deck)
-
-        # ask player to pick a card
-        user_pick = int(input("Pick a card from the shop (0-4): "))
-        card = deck_shop[user_pick]
-
-        # append picked card to players hand
-        self.current_player.uncompleted_cards.append(card)
-
+        card = self.card_shop[index]
+        hand = self.current_player.uncompleted_cards
+        if card is None or self.card_taken_this_turn or len(hand) >= constants.MAX_CARDS:
+            return False
+        hand.append(card)
         # refill shop
-        fill_shop(self, deck)
+        self.card_shop[index] = None
+        self.card_taken_this_turn = True  
+        return True
+    
 
     # player takes tokens from the pile
     def take_tokens(self, pile):
@@ -178,7 +190,9 @@ class GameLoop:
         self.turn_index = (self.turn_index + 1) % len(self.players)
         self.current_player = self.players[self.turn_index]
         self.tokens_taken_this_turn = False
-        self.fill_pentagon()
+        self.card_taken_this_turn = False
+        self.fill_pentagon() 
+        self.fill_card_shop()
         return True
 
     def current_turn(self, players):

@@ -20,8 +20,17 @@ class Player:
         self.score = 0
         self.game_board = game_board.GameBoard()
 
-    def place_cube(self, uncompleted_cards):
+    def place_cube(self, card, target_hex):
         """
         Player places a cube on the board
         """
-        pass
+        if card not in self.uncompleted_cards:
+            return False
+        if not target_hex.add_animal(card.animal_cubes[-1]):
+            return False 
+        card.animal_cubes.pop()
+        if not card.animal_cubes:
+            self.uncompleted_cards.remove(card)
+            self.completed_cards.append(card)
+        return True
+    

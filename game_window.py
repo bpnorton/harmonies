@@ -62,9 +62,7 @@ class GameWindow(arcade.Window):
         self.show_current_player()
 
         # Drag cards
-        self.dragged_card = None
-        self.drag_offset = (0, 0)
-
+        self.selected_card = None
 
         self.layout_cards()
 
@@ -75,13 +73,35 @@ class GameWindow(arcade.Window):
         self.update_score()
 
     def layout_cards(self):
+        """
+        Cards that player holds appear in the shadows on their turn
+        All other cards show in the shop
+        """
         self.card_list = arcade.SpriteList()
-        step = constants.CARD_WIDTH + constants.CARD_SPACING
-        for i, card in enumerate(self.game_loop.card_shop):
-            card.center_x = constants.CARD_SPACING + constants.CARD_WIDTH // 2 + i * step
-            card.center_y = self.height - (constants.CARD_HEIGHT // 2 + constants.CARD_SPACING - 5)
-            self.card_list.append(card)
+        self.card_cubes = arcade.SpriteList()
 
+        for i, card in enumerate(self.game_loop.current_player.uncompleted_cards):
+            self.size_card(card, 1)
+            card.position = (100 + 180 * i, self.height - 125)
+            self.card_list.append(card)
+            # Show the cubes still left on the card
+            gap = card.width / (len(card.animal_cubes) + 1)
+            for j, cube in enumerate(card.animal_cubes):
+                cube.scale = 32 / cube.texture.height
+                cube.position = (card.left + 18, card.top - 25 - 34 * j)
+                self.card_cubes.append(cube)
+
+        for i, card in enumerate(self.game_loop.card_shop):
+            if card is not None:
+                self.size_card(card, constants.SHOP_CARD_SCALE)
+                # I think this all ends up lining up? I am not sure how it scales
+                # to different resolution monitors but works on mine
+                card.position = (1260 + 120 * (i % 2), 800 - 155 * (i // 2))
+                self.card_list.append(card)
+
+    def size_card(self, card, factor):
+        card.scale = factor * min(constants.CARD_WIDTH / card.texture.width,
+                                  constants.CARD_HEIGHT / card.texture.height)
 
     def on_draw(self):
         self.clear()
@@ -95,38 +115,22 @@ class GameWindow(arcade.Window):
         self.stuff_on_board.draw()
         self.turn_text.draw()
         self.card_list.draw()
+        self.card_cubes.draw()
         self.holding.draw()
 
-    def on_mouse_press(self, x, y, button, modifiers):
-        if button == arcade.MOUSE_BUTTON_LEFT:
-            cards = arcade.get_sprites_at_point((x, y), self.card_list)
-            if cards:
-                card = cards[-1]
-                self.dragged_card = card
-                self.drag_offset = (card.center_x - x, card.center_y - y)
-
-                self.card_list.remove(card)
-                self.card_list.append(card)
-
     def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
-        if self.dragged_card is not None:
-            self.dragged_card.center_x = x + self.drag_offset[0]
-            self.dragged_card.center_y = y + self.drag_offset[1]
-        else:
-            self.on_mouse_motion(x, y, dx, dy)
+        self.on_mouse_motion(x, y, dx, dy)
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
-            # This fixes the issue we were having from overlapping items
-            if self.dragged_card is not None:
-                self.dragged_card = None
-                return
             print(x,y)
             # End turn
             if self.end_turn_button.collides_with_point((x, y)):
                 if self.game_loop.end_turn():
                     self.placed_this_turn = []
+                    self.selected_card = None
                     self.show_current_player()
+                    self.layout_cards()
                 return
 
             # Make sure that if you are holding token this attempts to place it
@@ -144,6 +148,22 @@ class GameWindow(arcade.Window):
                     token.center_y = self.prev_y
                 return
 
+            # Clicking cards, either add to your hand or prepare to place cube
+            cards = arcade.get_sprites_at_point((x, y), self.card_list)
+            if cards:
+                self.click_card(cards[-1])
+                return
+
+            # Place cube from currently selected card
+            target = self.on_hex(x, y)
+            if self.selected_card is not None and target is not None:
+                if self.game_loop.current_player.place_cube(self.selected_card, target):
+                    self.selected_card = None
+                    self.stuff_on_board = self.fill_board()
+                    self.layout_cards()
+                    self.update_score()
+                return
+
             # Click token to pick up
             clicked = arcade.get_sprites_at_point((x, y), self.game_loop.tokens_taken)
             if clicked:
@@ -157,6 +177,17 @@ class GameWindow(arcade.Window):
                 pile = self.on_token_shop(x, y)
                 if pile != -1 and len(self.game_loop.token_shop[pile]) > 0:
                     self.game_loop.take_tokens(self.game_loop.token_shop[pile])
+
+    def click_card(self, card):
+        if card in self.game_loop.card_shop:
+            if self.game_loop.take_card(self.game_loop.card_shop.index(card)):
+                self.layout_cards()
+                self.update_score()
+        elif self.selected_card is card:
+            # Click again to cancel
+            self.selected_card = None
+        else:
+            self.selected_card = card
 
     def on_mouse_motion(self, x, y, dx, dy):
         for sprite in self.holding:
@@ -203,7 +234,12 @@ class GameWindow(arcade.Window):
                 token.center_x = self.hex_to_grid(hex.coordinates)[0]
                 token.center_y = self.hex_to_grid(hex.coordinates)[1] + spacing * i - spacing
                 stuff_on_board.append(token)
-            # TODO: Animal
+            if hex.animal_cube is not None:
+                cube = hex.animal_cube
+                cube.scale = constants.ANIMAL_SCALE 
+                x, y = self.hex_to_grid(hex.coordinates)
+                cube.position = (x, y + spacing * len(hex.tokens) - spacing)
+                stuff_on_board.append(cube)
 
         return stuff_on_board
 
