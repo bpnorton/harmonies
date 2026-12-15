@@ -23,7 +23,10 @@ class TerrainConfiguration:
 
     def __init__(self, pattern: TerrainPattern, required_tokens: list[list[int]]):
         # A TerrainPattern representing one of the 4 terrain patterns
-        self.pattern = pattern
+        # Take the enum and name, as read from JSON
+        if isinstance(pattern, str):
+            pattern = TerrainPattern[pattern.upper()]
+        self.pattern = TerrainPattern(pattern)
         """
         A list containing lists of TerrainTokens, to determine what the animal's
         habitat should look like. The order of the list should be based on the following pattern:
@@ -62,8 +65,14 @@ class TerrainConfiguration:
         param: hex: The hex to be checked against the required pattern
         param: index: The index of the required pattern to be checked
         """
-        return (target_hex is not None
-        and [token.type.value for token in target_hex.tokens] == self.required_tokens[index])
+        if target_hex is None:
+            return False 
+        stack = [token.type.value for token in target_hex.tokens]
+        required = self.required_tokens[index]
+
+        if len(required) == 2 and required[-1] == 5:
+            return len(stack) == 2 and stack[-1] == 5
+        return stack == required  
 
     # TODO: add comments to explain logic for the following validations
 
@@ -123,6 +132,6 @@ class TerrainConfiguration:
         if self.matches(target_hex, 0):
             for index, neighbor in enumerate(target_hex.neighbors):
                 if self.matches(neighbor, 1):
-                    if self.matches(target_hex.neighbors[(index + 2) % 6], 2):
+                    if self.matches(target_hex.neighbors[(index + 1) % 6], 2):
                         return True
         return False
