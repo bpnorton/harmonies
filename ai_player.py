@@ -3,11 +3,8 @@ AI Player
 """
 
 import arcade
-import constants
-import game_board
 import game_state
 import random
-from player import Player
 
 class AIPlayer(arcade.Sprite):
 
