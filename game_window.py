@@ -124,7 +124,6 @@ class GameWindow(arcade.Window):
 
     def on_mouse_release(self, x, y, button, modifiers):
         if button == arcade.MOUSE_BUTTON_LEFT:
-            print(x,y)
             # End turn
             if self.end_turn_button.collides_with_point((x, y)):
                 if self.game_loop.end_turn():
