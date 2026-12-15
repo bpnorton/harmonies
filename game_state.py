@@ -41,7 +41,7 @@ class GameLoop:
         self.deck = []
         # TODO: return this to fill_deck after testing, this is ONLY for testing with the penguin card!!
         # self.fill_deck()
-        self.fill_deck_penguins()
+        self.fill_deck()
         # Initialize card shop
         self.card_shop = []
         self.fill_card_shop()
