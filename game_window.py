@@ -5,6 +5,7 @@ oh boy here we go...
 """
 import token
 
+import ai_player
 import arcade
 import game_board
 import game_state
@@ -30,6 +31,7 @@ class GameWindow(arcade.Window):
         self.card_shadows = self.card_shadows()
         self.token_shadow = self.token_shadow()
         # self.players = player_list
+        self.ai = ai_player.AIPlayer(self.game_loop)
         self.game_board = game_board.GameBoard()
         self.board_hexes, self.hex_centers = self.board_hexes()
 
@@ -65,6 +67,8 @@ class GameWindow(arcade.Window):
         self.selected_card = None
 
         self.layout_cards()
+
+        self.maybe_start_ai()
 
     def show_current_player(self):
         player = self.game_loop.current_player
@@ -123,6 +127,8 @@ class GameWindow(arcade.Window):
         self.on_mouse_motion(x, y, dx, dy)
 
     def on_mouse_release(self, x, y, button, modifiers):
+        if self.game_loop.current_player.is_ai:
+            return
         if button == arcade.MOUSE_BUTTON_LEFT:
             # End turn
             if self.end_turn_button.collides_with_point((x, y)):
@@ -130,6 +136,7 @@ class GameWindow(arcade.Window):
                     self.placed_this_turn = []
                     self.selected_card = None
                     self.show_current_player()
+                    self.maybe_start_ai()
                     self.layout_cards()
                 return
 
@@ -325,6 +332,25 @@ class GameWindow(arcade.Window):
         token_shadow.append(lower_right)
 
         return token_shadow
+
+    def maybe_start_ai(self):
+        if self.game_loop.current_player.is_ai:
+            arcade.schedule_once(self.ai_turn, 1.0)
+
+    def ai_turn(self, delta_time):
+        self.ai.take_turn()
+        self.stuff_on_board = self.fill_board()
+        self.layout_cards()
+        self.update_score()
+        # Change this to see the AI's board longer after they make their move
+        arcade.schedule_once(self.finish_ai_turn, 5)
+
+    def finish_ai_turn(self, delta_time):
+        if self.game_loop.end_turn():
+            self.placed_this_turn = []
+            self.selected_card = None
+            self.show_current_player()
+            self.maybe_start_ai()
 
 if __name__ == "__main__":
     game = GameWindow(constants.GAME_WIDTH, constants.GAME_HEIGHT, constants.WINDOW_TITLE,

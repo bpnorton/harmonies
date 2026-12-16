@@ -1,3 +1,7 @@
+"""
+Constants
+"""
+
 import math
 
 GAME_WIDTH = 1440

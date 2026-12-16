@@ -6,6 +6,9 @@ import animal_cube
 import constants
 
 class AnimalCard(arcade.Sprite):
+    """
+    Animal cards which the players can hold in their hand to score with
+    """
 
     def __init__(self, animal, point_values, image):
         super().__init__(image)
@@ -17,5 +20,3 @@ class AnimalCard(arcade.Sprite):
         self.image = image
         for _ in self.point_values:
             self.animal_cubes.append(animal_cube.AnimalCube(self.animal))
-
-    
