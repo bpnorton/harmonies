@@ -13,7 +13,7 @@
             "pattern": "TRIANGLE",
             "required_tokens": [[5, 5], [3, 4], [3, 4]],
             "sprite_img": "Sprites/Hedgehog.png",
-            "card_img": "Sprites/PenguinCard.png",
+            "card_img": "Sprites/HedgehogCard.png",
             "point_values": [5, 12]
         },
         {
@@ -29,7 +29,7 @@
             "pattern": "TRIANGLE",
             "required_tokens": [[0], [1], [1]],
             "sprite_img": "Sprites/Flamingo.png",
-            "card_img": "Sprites/PenguinCard.png",
+            "card_img": "Sprites/FlamingoCard.png",
             "point_values": [4, 10, 16]
         },
         {
@@ -37,7 +37,7 @@
             "pattern": "HAT",
             "required_tokens": [[5, 5], [0], [0]],
             "sprite_img": "Sprites/Peacock.png",
-            "card_img": "Sprites/PenguinCard.png",
+            "card_img": "Sprites/PeacockCard.png",
             "point_values": [5, 10, 17]
         },
         {

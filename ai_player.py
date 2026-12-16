@@ -12,6 +12,7 @@ class AIPlayer():
 
     def __init__(self, game_loop):
         self.game_loop = game_loop
+        self.turns_taken = 0
 
     def take_turn(self):
         """
@@ -21,6 +22,7 @@ class AIPlayer():
         self.pick_tokens()
         self.place_tokens()
         self.place_cubes()
+        self.turns_taken += 1
 
     def pick_card(self):
         """
@@ -28,7 +30,7 @@ class AIPlayer():
         """
         gl = self.game_loop
         options = [i for i, c in enumerate(gl.card_shop) if c is not None]
-        if options:
+        if options and self.turns_taken % 2 == 0:
             gl.take_card(random.choice(options))
 
     def pick_tokens(self):
