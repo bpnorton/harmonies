@@ -3,13 +3,11 @@ Here lives the GUI!
 
 oh boy here we go...
 """
-import token
 
-import ai_player
-import arcade
-import game_board
-import game_state
 import math
+import arcade
+import ai_player
+import game_state
 import constants
 import scoring
 
@@ -26,14 +24,16 @@ class GameWindow(arcade.Window):
         self.setup()
 
     def setup(self):
-
+        """
+        Creates data structures and draws elements of game board to begin with
+        """
         # Initialize static elements
-        self.card_shadows = self.card_shadows()
-        self.token_shadow = self.token_shadow()
-        # self.players = player_list
+        self.add_card_shadows()
+        self.add_token_shadow()
         self.ai = ai_player.AIPlayer(self.game_loop)
-        self.game_board = game_board.GameBoard()
-        self.board_hexes, self.hex_centers = self.board_hexes()
+        self.game_board = self.game_loop.current_player.game_board
+        self.board_hexes = None
+        self.make_board_hexes()
 
 
         # Initialize sprites
@@ -46,7 +46,7 @@ class GameWindow(arcade.Window):
         self.token_shop.center_y = 600
         self.base_sprites.append(self.token_shop)
 
-        self.stuff_on_board = arcade.SpriteList()
+        self.fill_board()
 
     # Game loop stuff
         self.players = self.game_loop.players
@@ -66,18 +66,21 @@ class GameWindow(arcade.Window):
         # Drag cards
         self.selected_card = None
 
-        self.layout_cards()
+        self.lay_out_cards()
 
         self.maybe_start_ai()
 
     def show_current_player(self):
+        """
+        Changes turn and updates the window to reflect the new player
+        """
         player = self.game_loop.current_player
         self.game_board = player.game_board
-        self.stuff_on_board = self.fill_board()
-        self.layout_cards()
+        self.fill_board()
+        self.lay_out_cards()
         self.update_score()
 
-    def layout_cards(self):
+    def lay_out_cards(self):
         """
         Cards that player holds appear in the shadows on their turn
         All other cards show in the shop
@@ -87,15 +90,13 @@ class GameWindow(arcade.Window):
 
         for i, card in enumerate(self.game_loop.current_player.uncompleted_cards):
             self.size_card(card, 1)
-            card.position = (100 + 180 * i, self.height - 125)
+            card.position = (106 + 180 * i, self.height - 123)
             self.card_list.append(card)
             # Show the cubes still left on the card
-            gap = card.width / (len(card.animal_cubes) + 1)
             for j, cube in enumerate(card.animal_cubes):
                 cube.scale = 32 / cube.texture.height
                 cube.position = (card.right - 10, card.top - 15 - 34 * j)
                 self.card_cubes.append(cube)
-        # TODO: Fix alignment and scale
         for i, card in enumerate(self.game_loop.card_shop):
             if card is not None:
                 self.size_card(card, constants.SHOP_CARD_SCALE)
@@ -105,6 +106,11 @@ class GameWindow(arcade.Window):
                 self.card_list.append(card)
 
     def size_card(self, card, factor):
+        """
+        :param card:
+        :param factor:
+        Resizes the card to fit in either the shop or the player's hand
+        """
         card.scale = factor * min(constants.CARD_WIDTH / card.texture.width,
                                   constants.CARD_HEIGHT / card.texture.height)
 
@@ -123,9 +129,6 @@ class GameWindow(arcade.Window):
         self.card_cubes.draw()
         self.holding.draw()
 
-    def on_mouse_drag(self, x, y, dx, dy, buttons, modifiers):
-        self.on_mouse_motion(x, y, dx, dy)
-
     def on_mouse_release(self, x, y, button, modifiers):
         if self.game_loop.current_player.is_ai:
             return
@@ -137,22 +140,22 @@ class GameWindow(arcade.Window):
                     self.selected_card = None
                     self.show_current_player()
                     self.maybe_start_ai()
-                    self.layout_cards()
+                    self.lay_out_cards()
                 return
 
             # Make sure that if you are holding token this attempts to place it
             if len(self.holding) != 0:
                 target = self.on_hex(x, y)
-                token = self.holding[0]
-                if target is not None and target.add_token(token):
-                    self.holding.remove(token)
-                    self.game_loop.tokens_taken.remove(token)
-                    self.stuff_on_board = self.fill_board()
+                item = self.holding[0]
+                if target is not None and target.add_token(item):
+                    self.holding.remove(item)
+                    self.game_loop.tokens_taken.remove(item)
+                    self.fill_board()
                     self.update_score()
                 else:
-                    self.holding.remove(token)
-                    token.center_x = self.prev_x
-                    token.center_y = self.prev_y
+                    self.holding.remove(item)
+                    item.center_x = self.prev_x
+                    item.center_y = self.prev_y
                 return
 
             # Clicking cards, either add to your hand or prepare to place cube
@@ -166,8 +169,8 @@ class GameWindow(arcade.Window):
             if self.selected_card is not None and target is not None:
                 if self.game_loop.current_player.place_cube(self.selected_card, target):
                     self.selected_card = None
-                    self.stuff_on_board = self.fill_board()
-                    self.layout_cards()
+                    self.fill_board()
+                    self.lay_out_cards()
                     self.update_score()
                 return
 
@@ -186,9 +189,14 @@ class GameWindow(arcade.Window):
                     self.game_loop.take_tokens(self.game_loop.token_shop[pile])
 
     def click_card(self, card):
+        """
+        :param card:
+        Handles actions to do with animal cards, including taking a card,
+        placing an animal cube from a card, and canceling an animal cube placement
+        """
         if card in self.game_loop.card_shop:
             if self.game_loop.take_card(self.game_loop.card_shop.index(card)):
-                self.layout_cards()
+                self.lay_out_cards()
                 self.update_score()
         elif self.selected_card is card:
             # Click again to cancel
@@ -203,6 +211,11 @@ class GameWindow(arcade.Window):
 
 
     def hex_to_grid(self, coordinates):
+        """
+        Helper function to place hexes and determine if a hex has been clicked
+        :param coordinates: A hex's official coordinates within the board
+        :return: The cartesian coordinates of the hex within the game window
+        """
         hex_center_offset = 70
         initial_x = 90
         initial_y = 575
@@ -211,46 +224,57 @@ class GameWindow(arcade.Window):
 
         return x,y
 
-    def board_hexes(self):
+    def make_board_hexes(self):
+        """
+        Draws the 23 hexes of the board onto the game window
+        """
         board_hexes = arcade.shape_list.ShapeElementList()
-        hex_centers = []
         # To change token dimensions, spacing, color, change these values
         color = (210, 210, 190, 255)
         color_sequence = [color, color, color]
         hex_size = 68
         # Create the shapes
-        for hex in self.game_board.hexes:
-            x, y = self.hex_to_grid(hex.coordinates)
-            hex_centers.append((x, y))
+        for spot in self.game_board.hexes:
+            x, y = self.hex_to_grid(spot.coordinates)
             # Build a hex out of triangles
-            edge_points = [(x - hex_size,y - hex_size/constants.ROOT3), (x - hex_size, y + hex_size/constants.ROOT3),
-                           (x, y + 2*hex_size/constants.ROOT3), (x + hex_size, y + hex_size/constants.ROOT3),
-                           (x + hex_size, y - hex_size/constants.ROOT3), (x, y - 2*hex_size/constants.ROOT3)]
+            edge_points = [(x - hex_size,y - hex_size/constants.ROOT3),
+                           (x - hex_size, y + hex_size/constants.ROOT3),
+                           (x, y + 2*hex_size/constants.ROOT3),
+                           (x + hex_size, y + hex_size/constants.ROOT3),
+                           (x + hex_size, y - hex_size/constants.ROOT3),
+                           (x, y - 2*hex_size/constants.ROOT3)]
             for i in range(6):
                 triangle = arcade.shape_list.create_triangles_filled_with_colors(
                     [(x, y), edge_points[i], edge_points[(i + 1)%6]], color_sequence)
                 board_hexes.append(triangle)
-        return board_hexes, hex_centers
+        self.board_hexes = board_hexes
 
     def fill_board(self):
+        """
+        Creates and updates all objects on the game board, including tokens and animal cubes
+        """
         stuff_on_board = arcade.SpriteList()
         spacing = 25 * constants.TOKEN_SCALE
-        for hex in self.game_board.hexes:
-            for i in range(len(hex.tokens)):
-                token = hex.tokens[i]
-                token.center_x = self.hex_to_grid(hex.coordinates)[0]
-                token.center_y = self.hex_to_grid(hex.coordinates)[1] + spacing * i - spacing
-                stuff_on_board.append(token)
-            if hex.animal_cube is not None:
-                cube = hex.animal_cube
-                cube.scale = constants.ANIMAL_SCALE 
-                x, y = self.hex_to_grid(hex.coordinates)
-                cube.position = (x, y + spacing * len(hex.tokens) - spacing)
+        for spot in self.game_board.hexes:
+            for i, this_token in enumerate(spot.tokens):
+                this_token.center_x = self.hex_to_grid(spot.coordinates)[0]
+                this_token.center_y = self.hex_to_grid(spot.coordinates)[1] + spacing * i - spacing
+                stuff_on_board.append(this_token)
+            if spot.animal_cube is not None:
+                cube = spot.animal_cube
+                cube.scale = constants.ANIMAL_SCALE
+                x, y = self.hex_to_grid(spot.coordinates)
+                cube.position = (x, y + spacing * len(spot.tokens) - spacing)
                 stuff_on_board.append(cube)
 
-        return stuff_on_board
+        self.stuff_on_board = stuff_on_board
 
     def on_hex(self, x, y):
+        """
+        :param x: X-coordinate of click
+        :param y: Y-coordinate of click
+        :return: The clicked hex if any
+        """
         for hex in self.game_board.hexes:
             hex_x, hex_y = self.hex_to_grid(hex.coordinates)
             if math.sqrt((hex_x - x)**2 + (hex_y - y)**2) < 68:
@@ -258,18 +282,29 @@ class GameWindow(arcade.Window):
         return None
 
     def on_token_shop(self, x, y):
+        """
+        :param x: X-coordinate of click
+        :param y: Y-coordinate of click
+        :return: The clicked spot of the token shop if any
+        """
         coords = ((819,635),(982,751),(1150,635),(1095,440),(875,440))
-        for i in range(len(coords)):
-            if math.sqrt((coords[i][0] - x)**2 + (coords[i][1] - y)**2) < 68:
+        for i, pair in enumerate(coords):
+            if math.sqrt((pair[0] - x)**2 + (pair[1] - y)**2) < 68:
                 return i
         return -1
 
     def update_score(self):
+        """
+        Updates the message at the bottom of the window
+        """
         player = self.game_loop.current_player
         player.score = scoring.score_game(player)
         self.turn_text.text = f"{player.name}'s turn. Score: {player.score} points"
 
-    def card_shadows(self):
+    def add_card_shadows(self):
+        """
+        Draws the shadows behind the player's hand
+        """
         card_shadows = arcade.shape_list.ShapeElementList()
         # To change card shadow dimensions, spacing, color, change these values
         color = constants.SHADOW_COLOR
@@ -279,7 +314,8 @@ class GameWindow(arcade.Window):
         spacing = 33
         # Shapes
         y = self.height - (card_height//2 + spacing - 20)
-        for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2, card_width + spacing):
+        for x in range(card_width//2 + spacing, 4*(card_width + spacing) + card_width//2,
+                       card_width + spacing):
             # Rectangles
             wide_rect = arcade.shape_list.create_rectangle_filled(
                 x, y, card_width, card_height - 2*radius, color)
@@ -300,9 +336,12 @@ class GameWindow(arcade.Window):
             lower_right = arcade.shape_list.create_ellipse_filled(
                 x + card_width//2 - radius, y - card_height//2 + radius, 2*radius, 2*radius, color)
             card_shadows.append(lower_right)
-        return card_shadows
+        self.card_shadows = card_shadows
 
-    def token_shadow(self):
+    def add_token_shadow(self):
+        """
+        Draws the shadows behind the player's tokens
+        """
         token_shadow = arcade.shape_list.ShapeElementList()
         color = constants.SHADOW_COLOR
         width = 400
@@ -331,21 +370,21 @@ class GameWindow(arcade.Window):
             x + width // 2 - radius, y - height // 2 + radius, 2 * radius, 2 * radius, color)
         token_shadow.append(lower_right)
 
-        return token_shadow
+        self.token_shadow = token_shadow
 
     def maybe_start_ai(self):
         if self.game_loop.current_player.is_ai:
             arcade.schedule_once(self.ai_turn, 1.0)
 
-    def ai_turn(self, delta_time):
+    def ai_turn(self):
         self.ai.take_turn()
-        self.stuff_on_board = self.fill_board()
-        self.layout_cards()
+        self.fill_board()
+        self.lay_out_cards()
         self.update_score()
         # Change this to see the AI's board longer after they make their move
         arcade.schedule_once(self.finish_ai_turn, 5)
 
-    def finish_ai_turn(self, delta_time):
+    def finish_ai_turn(self):
         if self.game_loop.end_turn():
             self.placed_this_turn = []
             self.selected_card = None
