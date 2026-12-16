@@ -10,11 +10,17 @@ COORDINATES = [(0,0),(1,0),(2,0),(3,0),(4,0),(0,1),(1,1),(2,1),(3,1),
 
 
 def add_link(hex1, hex2, direction):
+    """
+    Link hexes to each other so they know their neighbors
+    """
     hex1.add_neighbor(hex2, direction%6)
     hex2.add_neighbor(hex1, (direction + 3)%6)
 
 
-class GameBoard:
+class GameBoard: # pylint: disable=too-few-public-methods
+    """
+    Game board, which each player has to play the game on
+    """
 
     def __init__(self):
         self.hexes = []

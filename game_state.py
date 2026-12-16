@@ -4,8 +4,8 @@ The Game State
 
 import json
 import random
-import terrain_token
 import arcade
+import terrain_token
 import constants
 import scoring
 from player import Player
@@ -39,8 +39,6 @@ class GameLoop:
         self.tokens_taken = arcade.SpriteList()
         # Initialize deck
         self.deck = []
-        # TODO: return this to fill_deck after testing, this is ONLY for testing with the penguin card!!
-        # self.fill_deck()
         self.fill_deck()
         # Initialize card shop
         self.card_shop = []
@@ -126,13 +124,6 @@ class GameLoop:
                 self.deck.append(animal_card)
                 random.shuffle(self.deck)
 
-    # TODO: This is only a testing function!!! Delete when we are done with it.
-    def fill_deck_penguins(self):
-        terrain_config = TerrainConfiguration("HAT", [[2], [0], [0]])
-        built_animal = Animal("Penguin", "Sprites/Penguin.png", terrain_config)
-        for i in range(20):
-            animal_card = AnimalCard(built_animal, (4, 10, 16), "Sprites/PenguinCard.png")
-            self.deck.append(animal_card)
 
     def fill_card_shop(self):
         """
@@ -148,7 +139,7 @@ class GameLoop:
     FUNCTIONS FOR PLAYERS TO MODIFY GAME STATE
 
     """
-    
+
     def take_card(self, index):
         """
         Player takes a card from the deck
@@ -161,9 +152,9 @@ class GameLoop:
         hand.append(card)
         # refill shop
         self.card_shop[index] = None
-        self.card_taken_this_turn = True  
+        self.card_taken_this_turn = True
         return True
-    
+
 
     # player takes tokens from the pile
     def take_tokens(self, pile):
@@ -190,7 +181,7 @@ class GameLoop:
         self.current_player = self.players[self.turn_index]
         self.tokens_taken_this_turn = False
         self.card_taken_this_turn = False
-        self.fill_pentagon() 
+        self.fill_pentagon()
         self.fill_card_shop()
         return True
 
