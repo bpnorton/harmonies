@@ -376,7 +376,7 @@ class GameWindow(arcade.Window):
         if self.game_loop.current_player.is_ai:
             arcade.schedule_once(self.ai_turn, 1.0)
 
-    def ai_turn(self):
+    def ai_turn(self, delta_time):
         self.ai.take_turn()
         self.fill_board()
         self.lay_out_cards()
@@ -384,7 +384,7 @@ class GameWindow(arcade.Window):
         # Change this to see the AI's board longer after they make their move
         arcade.schedule_once(self.finish_ai_turn, 5)
 
-    def finish_ai_turn(self):
+    def finish_ai_turn(self, delta_time):
         if self.game_loop.end_turn():
             self.placed_this_turn = []
             self.selected_card = None
