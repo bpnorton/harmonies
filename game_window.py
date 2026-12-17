@@ -54,13 +54,17 @@ class GameWindow(arcade.Window):
         self.prev_x = 0
         self.prev_y = 0
 
-        # Crop to just the button because most of it is blankspace
+        # Create end turn button
         texture = arcade.load_texture("Sprites/EndTurn.png").crop(658, 676, 169, 65)
         self.end_turn_button = arcade.Sprite(texture)
         self.end_turn_button.position = (900, 180)
         self.base_sprites.append(self.end_turn_button)
+
+        # Create turn and score message
         self.turn_text = arcade.Text("", 980, 50, arcade.color.BLACK,
                                      font_name="Big Caslon", font_size=20, anchor_x="center")
+
+
         self.show_current_player()
 
         # Drag cards
@@ -133,7 +137,7 @@ class GameWindow(arcade.Window):
         if self.game_loop.current_player.is_ai:
             return
         if button == arcade.MOUSE_BUTTON_LEFT:
-            # End turn
+            # End turn button
             if self.end_turn_button.collides_with_point((x, y)):
                 if self.game_loop.end_turn():
                     self.placed_this_turn = []
@@ -142,6 +146,7 @@ class GameWindow(arcade.Window):
                     self.maybe_start_ai()
                     self.lay_out_cards()
                 return
+
 
             # Make sure that if you are holding token this attempts to place it
             if len(self.holding) != 0:

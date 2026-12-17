@@ -43,8 +43,7 @@ class GameLoop:
         # Initialize card shop
         self.card_shop = []
         self.fill_card_shop()
-        # Turn and game booleans
-        # if the game is over or not
+        # Turn and game status booleans
         self.tokens_taken_this_turn = False
         self.card_taken_this_turn = False
 

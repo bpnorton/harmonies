@@ -17,7 +17,7 @@ class StartWindow(arcade.Window):
 
         super().__init__(width, height, title)
         # Set window background color
-        arcade.set_background_color((236,226,197,100))
+        arcade.set_background_color(constants.BACKGROUND_COLOR)
         # Initialize GUI manager
         self.manager = gui.UIManager()
         self.manager.enable()
